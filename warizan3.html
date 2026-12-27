@@ -307,6 +307,34 @@
   .modal-notice{font-size:12px;font-weight:900;color:var(--green-deep);margin-top:8px;}
 
   @media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important;} }
+  .equation.long{font-size:clamp(28px,8vw,48px);}
+  .equation .word{font-size:.5em;color:var(--ink-soft);}
+  .equation .story{flex-basis:100%;font-family:"Zen Maru Gothic",system-ui,sans-serif;font-size:clamp(15px,4vw,19px);line-height:1.8;margin-bottom:12px;text-align:center;}
+  .equation.long{font-size:clamp(26px,7.5vw,46px);}
+  .equation .word{font-size:.55em;color:var(--ink-soft);}
+  .equation .story{flex-basis:100%;font-family:"Zen Maru Gothic",system-ui,sans-serif;font-size:clamp(16px,4.2vw,21px);line-height:1.9;margin-bottom:14px;text-align:left;}
+  header.bar{flex-wrap:wrap;} .logo,.icon-btn.text-btn{white-space:nowrap;} .tools{margin-left:auto;}
+  /* ---- 学校表示 ---- */
+  .school-strip{
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;
+    margin:-4px 0 14px;padding:8px 14px 5px;text-decoration:none;color:var(--ink);
+    background:var(--card);border:2px solid var(--green);border-radius:16px;
+    box-shadow:0 3px 0 rgba(39,152,98,.18);font-weight:900;font-size:14px;line-height:1.9;
+  }
+  .school-strip:active{transform:translateY(2px);box-shadow:none;}
+  .school-strip.none{border-color:#DDE7E3;border-style:dashed;color:var(--ink-soft);box-shadow:none;padding:8px 14px;}
+  .school-strip ruby{ruby-position:over;} .school-strip rt{font-size:.55em;font-weight:700;color:var(--ink-soft);}
+  .school-strip .sc-city{font-size:12px;color:var(--ink-soft);}
+  .school-strip .sc-code{background:var(--green);color:#fff;border-radius:6px;padding:0 7px;font-family:"M PLUS Rounded 1c";font-size:12px;line-height:1.6;}
+  .school-strip .sc-chg{font-size:11px;color:var(--green-deep);}
+
+  /* 学校名は 右上に 小さく表示 */
+  .tools{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:100%;}
+  .tools .school-strip{width:auto;margin:0;padding:8px 12px 4px;border-radius:999px;font-size:12px;gap:6px;min-width:0;flex-wrap:nowrap;white-space:nowrap;line-height:1.3;color:var(--green-deep);}
+  .tools .school-strip.none{padding:8px 12px;color:var(--ink-soft);}
+  .tools .school-strip rt{font-size:7px;color:var(--green-deep);}
+  .tools .school-strip .sc-city,.tools .school-strip .sc-chg{display:none;}
+  .tools .school-strip > span:first-child:not(.sc-code){display:none;}
 </style>
 </head>
 <body>
@@ -317,6 +345,7 @@
       <div><b>わりざん れんしゅう</b><br><span class="step">ステップ３・2〜3けたで わる</span></div>
     </div>
     <div class="tools">
+    <a href="dmenu.html" class="school-strip none" id="schoolStrip" title="がっこうを えらびなおす"></a>
       <div class="who">
         <button class="badge" id="whoBadge" title="べんきょうする ひと">だれも いないよ</button>
       </div>
@@ -329,9 +358,7 @@
   <section class="screen active" id="titleScreen">
     <div class="title-card">
       <h1>わりざん ③</h1>
-      <div class="sub">2〜3けたで わる ひっさん の れんしゅう</div>
-      <div class="tag">むずかしい わり算に ちょうせん！</div>
-      <div class="mini-wari num">
+           <div class="mini-wari num">
         <div class="mrow">
           <span class="mleft" style="visibility:hidden" aria-hidden="true"><span class="op">26</span><span class="mbr">)</span></span>
           <span class="mdigits mq"><span class="mcell blank">&nbsp;</span><span class="mcell">3</span><span class="mcell">7</span><span class="mcell">1</span></span>
@@ -344,7 +371,7 @@
       <br>
       <button class="big-btn" id="startBtn">はじめる ▶</button>
       <div class="credit">
-        岐阜女子大学（安藤忠展）Ver 5.03 ／ Web版
+        岐阜女子大学（安藤忠展）Ver 6.00 ／ Web版
       </div>
     </div>
   </section>
@@ -355,6 +382,7 @@
     <div class="menu-grid" id="menuGrid"></div>
     <div class="foot">
       <button type="button" class="submit-btn" id="openSubmitBtn">📤 がくしゅうの きろくを おくる</button>
+      <a href="wnmenu.html" class="big-btn ghost" style="font-size:15px; padding:12px 20px;">🏠 はじめのメニューに もどる</a>
     </div>
   </section>
 
@@ -375,15 +403,15 @@
       <div class="stamp" id="stamp"></div>
     </div>
     <div class="keypad" id="keypad">
-      <button class="key" data-k="1">1</button>
-      <button class="key" data-k="2">2</button>
-      <button class="key" data-k="3">3</button>
-      <button class="key" data-k="4">4</button>
-      <button class="key" data-k="5">5</button>
-      <button class="key" data-k="6">6</button>
       <button class="key" data-k="7">7</button>
       <button class="key" data-k="8">8</button>
       <button class="key" data-k="9">9</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
       <button class="key del" data-k="del">⌫</button>
       <button class="key" data-k="0">0</button>
       <button class="key enter" data-k="enter">こたえ</button>
@@ -494,17 +522,19 @@
 <!-- ===== 学習履歴提出ダイアログ ===== -->
 <div class="modal-overlay" id="submitModal">
   <div class="modal-card">
-    <h3>📤 がくしゅうの きろくを おくる</h3>
+    <h3 id="submitTitle">📤 がくしゅうの きろくを おくる</h3>
     <div class="modal-desc">
       れんしゅうした きろくを せんせいに おくって、べんきょうの けんきゅうの おてつだいを します。<br>
       <div class="modal-notice">
-        ※ おなまえ や がくねん・くみ・ばんごう は おくられません。<br>
-        ※ もんだい・こたえ・まるばつ・かかった じかん だけが あんぜんに おくられます。
+        ※ おなまえ と がっこうの なまえ は おくられません。<br>
+        ※ がっこうばんごう・くみ・ばんごう は、わからない かたちに かえて おくります。<br>
+        ※ がっこうばんごう・がくねん・くみ・ばんごう と、もんだい・こたえ・まるばつ・かかった じかん が おくられます。
       </div>
     </div>
     <div class="rowbtns">
       <button class="sbtn pur" id="doSubmitBtn" style="font-size:15px;padding:12px 24px;">おくる</button>
       <button class="sbtn" id="cancelSubmitBtn" style="font-size:15px;padding:12px 20px;">やめる</button>
+      <button class="sbtn" id="backSubmitBtn" style="font-size:15px;padding:12px 20px;display:none;">もどる</button>
     </div>
     <div id="submitStatus" style="margin-top:12px;font-size:13px;font-weight:900;"></div>
   </div>
@@ -513,35 +543,71 @@
 <script>
 /* =========================================================
    わりざん の れんしゅう ③（ひっさん）  —  Web版 + 学習記録システム
-   Ver 5.03
+   Ver 6.00
    原作: N88-BASIC "WARI3.BAS" Ver 1.00 のロジックを移植
-   （÷何十のあん算＋わり算の筆算・2〜3けたで わる）
+   （÷何十のあん算＋わり算の筆算・2〜3けたで わる／14コース）
    ========================================================= */
 
-const REM = new Set([2,4,6,8,10]);
 const MODES = [
-  { ex:"240 ÷ 60",   bracket:"÷ 何十（あん算）",              menu:1  },
-  { ex:"250 ÷ 60",   bracket:"÷ 何十・あまり（あん算）",      menu:2  },
-  { ex:"416 ÷ 52",   bracket:"3けた ÷ 2けた・商1けた",       menu:3  },
-  { ex:"428 ÷ 52",   bracket:"3けた ÷ 2けた・あまり",        menu:4  },
-  { ex:"875 ÷ 35",   bracket:"3けた ÷ 2けた・商2けた",       menu:5  },
-  { ex:"889 ÷ 35",   bracket:"3けた ÷ 2けた・あまり",        menu:6  },
-  { ex:"9646 ÷ 26",  bracket:"4けた ÷ 2けた・商3けた",       menu:7  },
-  { ex:"9671 ÷ 26",  bracket:"4けた ÷ 2けた・あまり",        menu:8  },
-  { ex:"1482 ÷ 26",  bracket:"4けた ÷ 2けた・商2けた",       menu:9  },
-  { ex:"1485 ÷ 26",  bracket:"4けた ÷ 2けた・あまり",        menu:10 },
-  { ex:"8610 ÷ 42",  bracket:"商に 0 が ある",               menu:11 },
-  { ex:"2952 ÷ 123", bracket:"4けた ÷ 3けた・商2けた",       menu:12 },
-  { ex:"2148 ÷ 537", bracket:"4けた ÷ 3けた・商1けた",       menu:13 },
-  { ex:"6500 ÷ 250", bracket:"何百何十で わる",              menu:14 },
+  { ex:"240 ÷ 60", bracket:"÷何十（あん算）", menu:"tens" },  // 1
+  { ex:"250 ÷ 60", bracket:"÷何十・あまり（あん算）", menu:"tensr" },  // 2
+  { ex:"416 ÷ 52", bracket:"3けた÷2けた・商1けた", menu:"d32a", hissan:true },  // 3
+  { ex:"428 ÷ 52", bracket:"3けた÷2けた・商1けた・あまり", menu:"d32ar", hissan:true },  // 4
+  { ex:"875 ÷ 35", bracket:"3けた÷2けた・商2けた", menu:"d32b", hissan:true },  // 5
+  { ex:"889 ÷ 35", bracket:"3けた÷2けた・商2けた・あまり", menu:"d32br", hissan:true },  // 6
+  { ex:"9646 ÷ 26", bracket:"4けた÷2けた・商3けた", menu:"d423", hissan:true },  // 7
+  { ex:"9671 ÷ 26", bracket:"4けた÷2けた・商3けた・あまり", menu:"d423r", hissan:true },  // 8
+  { ex:"1482 ÷ 26", bracket:"4けた÷2けた・商2けた", menu:"d422", hissan:true },  // 9
+  { ex:"1485 ÷ 26", bracket:"4けた÷2けた・商2けた・あまり", menu:"d422r", hissan:true },  // 10
+  { ex:"8610 ÷ 42", bracket:"商に 0が ある", menu:"zero", hissan:true },  // 11
+  { ex:"2952 ÷ 123", bracket:"4けた÷3けた・商2けた", menu:"d432", hissan:true },  // 12
+  { ex:"2148 ÷ 537", bracket:"4けた÷3けた・商1けた", menu:"d431", hissan:true },  // 13
+  { ex:"6500 ÷ 250", bracket:"何百何十で わる", menu:"hyaku", hissan:true },  // 14
 ];
 
 const PROBLEMS_PER_ROUND = 5;
 const MAX_TRIES = 3;
 const rnd = () => Math.random();
 const fix = (x) => Math.trunc(x);
-const d2 = ()=> fix(8.9*rnd()+1)*10 + fix(8.9*rnd()+1);
-const d3 = ()=> fix(8.9*rnd()+1)*100 + fix(8.9*rnd()+1)*10 + fix(8.9*rnd()+1);
+/* =========================================================
+   学校情報（dmenu.html で選んだ学校を引き継ぐ）
+   優先順: URL パラメータ → localStorage("drill_school_info")
+   ========================================================= */
+const SCHOOL_KEY = "drill_school_info";
+let SCHOOL = null;
+(function loadSchool(){
+  let s = null;
+  try{
+    const q = new URLSearchParams(location.search);
+    if(q.get("sc")) s = { code:q.get("sc"), type:q.get("st")||"", city:q.get("sct")||"", cityKana:q.get("sck")||"", name:q.get("sn")||"", kana:q.get("sk")||"" };
+  }catch(e){}
+  if(s && /^\d{5}$/.test(s.code)){
+    try{ localStorage.setItem(SCHOOL_KEY, JSON.stringify(s)); }catch(e){}
+  }else{
+    s = null;
+    try{ s = JSON.parse(localStorage.getItem(SCHOOL_KEY) || "null"); }catch(e){}
+  }
+  SCHOOL = (s && /^\d{5}$/.test(String(s.code)) && s.name) ? s : null;
+})();
+function renderSchoolStrip(){
+  const el = document.getElementById("schoolStrip");
+  el.textContent = "";
+  if(!SCHOOL){
+    el.className = "school-strip none";
+    el.textContent = "🏫 がっこうを えらぶ";
+    return;
+  }
+  el.className = "school-strip";
+  const add = (tag, cls, text) => { const n = document.createElement(tag); if(cls) n.className = cls; n.textContent = text; el.appendChild(n); return n; };
+  add("span", "", "🏫");
+  const r = document.createElement("ruby");
+  r.appendChild(document.createTextNode(SCHOOL.name));
+  if(SCHOOL.kana){ const rt = document.createElement("rt"); rt.textContent = SCHOOL.kana; r.appendChild(rt); }
+  el.appendChild(r);
+  if(SCHOOL.city) add("span", "sc-city", SCHOOL.city);
+  add("span", "sc-code", SCHOOL.code);
+  add("span", "sc-chg", "えらびなおす ▶");
+}
 
 /* =========================================================
    学習記録ストレージ
@@ -590,8 +656,8 @@ function saveCurrentLog(score, sec){
   const p = curPerson();
   if(!p) return;
   const items = state.problems.filter(it => it).map(it => {
-    const qStr = `${it.a}÷${it.b}`;
-    const ansStr = it.rem ? `${it.quotient} あまり ${it.remainder}` : `${it.quotient}`;
+    const qStr = it.text;
+    const ansStr = ansText(it);
     const uq = it.userQ !== "" ? it.userQ : "―";
     const userStr = it.rem ? `${uq} あまり ${it.userR !== "" ? it.userR : "―"}` : uq;
     return {
@@ -600,7 +666,8 @@ function saveCurrentLog(score, sec){
       user: userStr,
       ok: it.correct,
       tries: it.tries,
-      times: it.times || []
+      times: it.times || [],
+      answers: it.answers || []
     };
   });
   DB.logs.push({
@@ -610,55 +677,49 @@ function saveCurrentLog(score, sec){
     kind: modeKindName(state.modeIndex),
     ten: score,
     sec: sec,
+    school: SCHOOL ? { code: SCHOOL.code, name: SCHOOL.name } : null,
     items: items
   });
   dbSave();
 }
 
-// 原作の乱数生成（WARI3 の D.SET.1.2〜14）
-function generatePair(menu){
-  const even=REM.has(menu);
-  let a,b,g=0;
-  while(true){
-    g++; if(g>8000) break;
-    if(menu<=2){
-      const dd=fix(7.9*rnd()+2), q=fix(8.9*rnd()+1);
-      const am=fix((dd-1)*rnd()+1); if(am>=dd) continue;
-      a=dd*q*10; b=dd*10; if(even)a+=am*10; break;
-    } else if(menu<=4){
-      const d=d2(); const am=fix((d-1)*rnd()+1); if(am>=d) continue;
-      const q=fix(8.9*rnd()+1); a=d*q; if(even)a+=am; b=d; break;
-    } else if(menu<=6){
-      const d=d2(); const am=fix((d-1)*rnd()+1); if(am>=d) continue;
-      const q=d2(); a=d*q; if(even)a+=am; b=d; if(a>999) continue; break;
-    } else if(menu<=8){
-      const d=d2(); const am=fix((d-1)*rnd()+1); if(am>=d) continue;
-      const q=d3(); if(d*q/10>999) continue; a=d*q; if(even)a+=am; b=d; break;
-    } else if(menu<=10){
-      const d=d2(), q=d2(); const am=fix((d-1)*rnd()+1); if(am>=d) continue;
-      a=d*q; if(a<1000) continue; if(even)a+=am; b=d; break;
-    } else if(menu===11){
-      const d=d2(); const q=fix(8.9*rnd()+1)*100 + fix(8.9*rnd()+1);
-      if(d*q/10>999) continue; a=d*q; b=d; break;
-    } else if(menu<=13){
-      const d=d3(); const q=(menu===12)?d2():fix(7.9*rnd()+2);
-      const ppp=d*q/10; if(ppp>999||ppp<100) continue; a=d*q; b=d; break;
-    } else {
-      const dd=d2(), q=d2(); const dv=dd*q; if(dv>999) continue;
-      a=dv*10; b=dd*10; break;
-    }
-  }
-  return { a, b, quotient:Math.floor(a/b), remainder:a%b, rem:even, anzan:(menu<=2) };
+// 問題づくり
+const ri = (min,max) => min + fix((max-min+1)*rnd());
+const pick = (arr) => arr[fix(arr.length*rnd())];
+// q: 商。text は 記録に のこる 問題
+function make(b,q,r,opt){
+  return Object.assign({ a:b*q+r, b, quotient:q, remainder:r, rem:r>0, anzan:false, unit:"", text:`${b*q+r}÷${b}` }, opt||{});
 }
+function pickDiv(bMin,bMax,qMin,qMax,aMin,aMax,hasRem,ok){
+  while(true){
+    const b=ri(bMin,bMax), q=ri(qMin,qMax), r=hasRem?ri(1,b-1):0, a=b*q+r;
+    if(a>=aMin && a<=aMax && (!ok || ok(b,q))) return make(b,q,r);
+  }
+}
+function generatePair(menu){
+  const hasRem=menu.endsWith("r"), no0=(b,q)=>!String(q).includes("0");
+  switch(menu){
+    case "tens": case "tensr": { const b=ri(2,9)*10, q=ri(2,9), r=hasRem?ri(1,b/10-1)*10:0; return make(b,q,r,{anzan:true, rem:hasRem}); }
+    case "d32a": case "d32ar": return pickDiv(12,98,2,9,100,999,hasRem);
+    case "d32b": case "d32br": return pickDiv(12,89,11,83,100,999,hasRem,no0);
+    case "d423": case "d423r": return pickDiv(12,89,101,833,1000,9999,hasRem,no0);
+    case "d422": case "d422r": return pickDiv(12,98,11,99,1000,9999,hasRem,no0);
+    case "zero": return pickDiv(12,89,101,490,1000,9999,false,(b,q)=>String(q).includes("0"));
+    case "d432": return pickDiv(102,498,11,89,1000,9999,false,no0);
+    case "d431": return pickDiv(125,987,2,9,1000,9999,false);
+    case "hyaku": { const p=pickDiv(12,75,12,45,200,999,false,(b,q)=>b%10!==0 && no0(b,q)); return make(p.b*10,p.quotient,0); }
+  }
+}
+const ansText = (p) => p.rem ? `${p.quotient} あまり ${p.remainder}` : `${p.quotient}${p.unit}`;
 
 function buildRound(modeIndex){
   const menu=MODES[modeIndex].menu;
   const seen=new Set(); const list=[];
   for(let i=0;i<PROBLEMS_PER_ROUND;i++){
     let p, guard=0;
-    do{ p=generatePair(menu); guard++; }while(seen.has(p.a+"_"+p.b) && guard<400);
-    seen.add(p.a+"_"+p.b);
-    list.push({ ...p, tries:0, correct:false, userQ:"", userR:"", times:[] });
+    do{ p=generatePair(menu); guard++; }while(seen.has(p.text) && guard<400);
+    seen.add(p.text);
+    list.push({ ...p, tries:0, correct:false, userQ:"", userR:"", times:[], answers:[] });
   }
   return list;
 }
@@ -718,10 +779,7 @@ function buildMenu(){
   MODES.forEach((m,i)=>{
     const btn=document.createElement("button"); btn.className="mode-card";
     const exHtml=m.ex.replace(/÷/g,'<span class="op">÷</span>');
-    let tag="";
-    if(m.menu<=2) tag=`<span class="tagh anzan">あん算</span>`;
-    else if(REM.has(m.menu)) tag=`<span class="tagh amari">あまり</span>`;
-    btn.innerHTML=`<span class="no num">${i+1}</span>${tag}`+
+    btn.innerHTML=`<span class="no num">${i+1}</span>`+
       `<div class="ex num">${exHtml}</div><div class="lbl">${m.bracket}</div>`;
     btn.addEventListener("click",()=>{ beep("tap"); startRound(i); });
     grid.appendChild(btn);
@@ -764,7 +822,7 @@ function renderProblem(){
   state.qStartTime=Date.now();
   state.div = p.anzan ? null : mkDiv(p.a,p.b);
   $("bracket").textContent="［"+m.bracket+"］";
-  $("prompt").textContent = p.anzan ? MSG.promptAnzan : MSG.promptHissan;
+  $("prompt").textContent = p.rem ? "商と あまりを いれましょう。" : "こたえを いれましょう。";
   $("prompt").className = p.anzan ? "prompt anzan" : "prompt";
   $("msg").textContent=""; $("msg").className="msg";
   $("reveal").className="reveal"; $("reveal").innerHTML="";
@@ -783,12 +841,10 @@ function renderFigure(revealAll){
 function renderAnzan(revealAll){
   const p=state.problems[state.current];
   const qStr = revealAll ? String(p.quotient) : state.inputQ;
-  let html=`<div class="equation num"><span>${p.a}</span><span class="op">÷</span><span>${p.b}</span><span class="eq">＝</span>`;
-  html+=`<span class="ansbox ${(!revealAll&&state.activeField===1)?'active':''}" data-f="1">${qStr}</span>`;
-  if(p.rem){
-    const rStr = revealAll ? String(p.remainder) : state.inputR;
-    html+=`<span class="amari">あまり</span><span class="ansbox ${(!revealAll&&state.activeField===2)?'active':''}" data-f="2">${rStr}</span>`;
-  }
+  const box=(f,v)=>`<span class="ansbox ${(!revealAll&&state.activeField===f)?'active':''}" data-f="${f}">${v}</span>`;
+  let html=`<div class="equation num long">`;
+  html+=`<span>${p.a}</span><span class="op">÷</span><span>${p.b}</span><span class="eq">＝</span>`+box(1,qStr);
+  if(p.rem) html+=`<span class="amari">あまり</span>`+box(2, revealAll ? String(p.remainder) : state.inputR);
   html+=`</div>`;
   $("problemArea").innerHTML=html;
 }
@@ -809,10 +865,10 @@ function buildDivision(a,b){
     if(qd===0) continue;
     const prod=qd*b, rem=working-prod;
     const ps=String(prod), pStart=i-(ps.length-1), pRow=bodyRows.length;
-    const pc=[]; for(let k=0;k<ps.length;k++){ const idx=inputs.length,col=pStart+k; pc.push({col,expected:ps[k],kind:'prod',idx}); inputs.push({row:pRow,col,expected:ps[k],kind:'prod',idx}); }
+    const pc=[]; for(let k=ps.length-1;k>=0;k--){ const idx=inputs.length,col=pStart+k; pc.push({col,expected:ps[k],kind:'prod',idx}); inputs.push({row:pRow,col,expected:ps[k],kind:'prod',idx}); }
     bodyRows.push({kind:'prod',cells:pc});
     const rs=String(rem), rStart=i-(rs.length-1), dRow=bodyRows.length;
-    const dc=[]; for(let k=0;k<rs.length;k++){ const idx=inputs.length,col=rStart+k; dc.push({col,expected:rs[k],kind:'diff',idx}); inputs.push({row:dRow,col,expected:rs[k],kind:'diff',idx}); }
+    const dc=[]; for(let k=rs.length-1;k>=0;k--){ const idx=inputs.length,col=rStart+k; dc.push({col,expected:rs[k],kind:'diff',idx}); inputs.push({row:dRow,col,expected:rs[k],kind:'diff',idx}); }
     bodyRows.push({kind:'diff',cells:dc,bar:{start:pStart,end:i}});
     prevDiff=dRow; working=rem;
   }
@@ -929,6 +985,8 @@ function submit(){
   if(!p.times) p.times = [];
   p.times.push(spentSec);
 
+  if(!p.answers) p.answers=[];
+  p.answers.push(p.rem ? `${state.inputQ} あまり ${state.inputR}` : state.inputQ);
   if(p.anzan) submitAnzan(); else submitHissan();
 }
 function submitAnzan(){
@@ -975,10 +1033,9 @@ function onWrong(p, missType){
     else{ p.userQ=enteredQuotient(state.div); if(p.rem) p.userR=enteredRemainder(state.div); }
     renderFigure(true);
     const rev=$("reveal");
-    if(p.rem) rev.innerHTML=`こたえは ${p.a}÷${p.b}＝ <b>${p.quotient}</b> <span class="am">あまり</span> <b>${p.remainder}</b>`;
-    else rev.innerHTML=`こたえは ${p.a}÷${p.b}＝ <b>${p.quotient}</b>`;
+    rev.innerHTML = `こたえは <b>${ansText(p)}</b>` ;
     rev.classList.add("show");
-    setTimeout(nextProblem,2400);
+    setTimeout(nextProblem,3200);
   }else{
     let t=anzan ? (!p.rem?MSG.missAgain:(missType===1?MSG.missAmari:(missType===2?MSG.missShou:MSG.missAgain))) : MSG.missAgain;
     msg.textContent=t; msg.className="msg bad";
@@ -1032,7 +1089,7 @@ function finishRound(){
       ansHtml=`<span class="ra wrong">${userAns}</span><span class="rc">${correctAns}</span>`;
     }
     row.innerHTML=`<span class="rmark ${p.correct?'ok':'ng'}">${p.correct?'○':'✕'}</span>`+
-      `<span class="rq num">${p.a}<span class="op">÷</span>${p.b}<span class="op">＝</span></span>`+
+      `<span class="rq">${p.text}</span>`+
       `<span class="num">${ansHtml}</span>`;
     rv.appendChild(row);
   });
@@ -1247,25 +1304,45 @@ $("csvBtn").addEventListener("click", () => {
   const p = curPerson();
   const logs = DB.logs.filter(g => p && g.pid === p.id);
   if(!p || !logs.length){ alert("のこす きろくが ありません。"); return; }
-  const rows = [["なまえ", "ひづけ", "もんだい", "てんすう", "かかったじかん(びょう)", "しき", "こたえ", "まるばつ", "かかったかいすう", "1かいめ(びょう)", "2かいめ(びょう)", "3かいめ(びょう)"]];
+  const rows = [[
+    "学校番号", "学年", "組", "番号",
+    "たんげんめい", "ひづけ", "コース", "てんすう", "かかったじかん(びょう)",
+    "もんだい", "せいかい", "まるばつ", "かかったかいすう",
+    "1かいめ(かいとう)", "1かいめ(びょう)",
+    "2かいめ(かいとう)", "2かいめ(びょう)",
+    "3かいめ(かいとう)", "3かいめ(びょう)",
+    "学校名"
+  ]];
   logs.forEach(g => {
     g.items.forEach(it => {
+      const a1 = (it.answers && it.answers[0] != null) ? it.answers[0] : "";
       const t1 = (it.times && it.times[0] != null) ? it.times[0] : "";
+      const a2 = (it.answers && it.answers[1] != null) ? it.answers[1] : "";
       const t2 = (it.times && it.times[1] != null) ? it.times[1] : "";
+      const a3 = (it.answers && it.answers[2] != null) ? it.answers[2] : "";
       const t3 = (it.times && it.times[2] != null) ? it.times[2] : "";
+      const triesCount = (it.answers && it.answers.length) ? it.answers.length : (it.tries || (it.ok ? 1 : 0));
       rows.push([
-        personLabel(p),
+        (g.school && g.school.code) || (SCHOOL ? SCHOOL.code : ""),
+        p.nen,
+        p.kumi,
+        p.ban,
+        UNIT_TITLE,
         new Date(g.at).toLocaleString("ja-JP"),
         g.kind,
         g.ten,
         g.sec,
         it.q,
-        it.user,
+        it.ans,
         it.ok ? "○" : "×",
-        it.tries,
+        triesCount,
+        a1,
         t1,
+        a2,
         t2,
-        t3
+        a3,
+        t3,
+        (g.school && g.school.name) || (SCHOOL ? SCHOOL.name : "")
       ]);
     });
   });
@@ -1273,7 +1350,7 @@ $("csvBtn").addEventListener("click", () => {
   const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csv], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "わりざん3_れんしゅうきろく_" + p.nen + p.kumi + p.ban + ".csv";
+  a.download = makeSubmitFileName(p, new Date());
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
 });
 
@@ -1293,85 +1370,210 @@ $("whoBadge").addEventListener("click", () => { beep("tap"); openData(); });
 const GAS_SUBMIT_URL = "https://script.google.com/macros/s/AKfycbwZZRqR-XWNFGKkvaAfu_1Pbx1W_mg9O7AuKo3bv45yNOYdCwG7hE03S556tuesNtWX/exec";
 const UNIT_TITLE = "わりざん③";
 
+/* 送信データの匿名化。学校番号は公開鍵で暗号化する（復元できるのは秘密鍵を持つ先生だけ）。
+   公開鍵は fukugo.html の「鍵を作る」で自動的に書き込まれる */
+const PUBLIC_KEY = "BDdc1A3CjqAhzRH1h1hgKhblLbZFO+MG2iV7Mg2kdffWV3RnBwuJooiDxLn60rcSu1CZ2DEliz66FjtniMrOfyM=";
+const KUMI_OFFSET = 10, BAN_OFFSET = 20;
+async function encryptCode(code){
+  if (!PUBLIC_KEY) throw new Error("no key");
+  const curve = { name:"ECDH", namedCurve:"P-256" };
+  const raw = Uint8Array.from(atob(PUBLIC_KEY), c => c.charCodeAt(0));
+  const teacher = await crypto.subtle.importKey("raw", raw, curve, false, []);
+  const once = await crypto.subtle.generateKey(curve, false, ["deriveBits"]);   // 毎回使い捨て
+  const shared = await crypto.subtle.deriveBits({ name:"ECDH", public:teacher }, once.privateKey, 256);
+  const key = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", shared), "AES-GCM", false, ["encrypt"]);
+  const body = await crypto.subtle.encrypt({ name:"AES-GCM", iv:new Uint8Array(12) }, key, new TextEncoder().encode(String(code)));
+  const bytes = [...new Uint8Array(await crypto.subtle.exportKey("raw", once.publicKey)), ...new Uint8Array(body)];
+  // ファイル名の区切り「_」と重ならない文字にする
+  return "P" + btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "~").replace(/=+$/, "");
+}
+
 const submitModal = $("submitModal");
 const submitStatus = $("submitStatus");
 
 $("openSubmitBtn").addEventListener("click", function() {
   const p = curPerson();
+  if (!p) {
+    alert("さきに がくねん・くみ・ばんごうを えらんでね。（うえの なまえの ところを おすと えらべるよ）");
+    return;
+  }
+  if (!SCHOOL) {
+    alert("さきに がっこうを えらんでね。（うえの がっこうの ところを おすと えらべるよ）");
+    return;
+  }
   const logs = DB.logs.filter(g => !p || g.pid === p.id);
   if (!logs.length) {
     alert("まだ れんしゅうの きろくが ないよ。すこし れんしゅうしてから おくってね。");
     return;
   }
+  openSubmitDialog(null);
+});
+
+/* href があれば「移動する前の確認」、なければ通常の送信画面 */
+let pendingHref = null;
+function openSubmitDialog(href){
+  pendingHref = href;
+  $("submitTitle").textContent = href ? "📤 がくしゅうの きろくを おくりますか？" : "📤 がくしゅうの きろくを おくる";
+  $("doSubmitBtn").textContent = href ? "おくって すすむ" : "おくる";
+  $("cancelSubmitBtn").textContent = href ? "おくらないで すすむ" : "やめる";
+  $("backSubmitBtn").style.display = href ? "" : "none";
+  $("doSubmitBtn").disabled = $("cancelSubmitBtn").disabled = $("backSubmitBtn").disabled = false;
   submitStatus.textContent = "";
-  $("doSubmitBtn").disabled = false;
   submitModal.classList.add("active");
+}
+
+// ほかのファイルへ移る前に、まだ送っていない記録があれば確認する
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href]");
+  if (!a || a.hasAttribute("download")) return;   // CSV保存用のリンクは対象外
+  const p = curPerson();
+  if (!p || !SCHOOL || !DB.logs.some(g => g.pid === p.id && g.at > (p.sentAt || 0))) return;
+  e.preventDefault();
+  openSubmitDialog(a.href);
 });
 
 $("cancelSubmitBtn").addEventListener("click", function() {
+  if (pendingHref) location.href = pendingHref;
+  else submitModal.classList.remove("active");
+});
+$("backSubmitBtn").addEventListener("click", function() {
   submitModal.classList.remove("active");
 });
 
+const pad2 = n => ("0" + n).slice(-2);
+// ファイル名仕様: 年月日_時刻_学校番号_学年_組_番号.csv
+// 例) 20261026_143005_30101_3_02_15.csv
+function makeSubmitFileName(p, d, secretCode){
+  const stamp = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + "_" +
+                pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+  const scCode = (SCHOOL && SCHOOL.code) ? SCHOOL.code : "00000";
+  // 送信するとき（secretCode あり）は、暗号化した学校番号と、ずらした組・番号を使う
+  const who = secretCode ? [secretCode, p.nen, Number(p.kumi) + KUMI_OFFSET, Number(p.ban) + BAN_OFFSET]
+                         : [scCode, p.nen, p.kumi, p.ban];
+  return [stamp, ...who].join("_") + ".csv";
+}
+
 $("doSubmitBtn").addEventListener("click", async function() {
   const p = curPerson();
-  const logs = DB.logs.filter(g => !p || g.pid === p.id);
+  if (!p || !SCHOOL) { alert("がっこう と がくねん・くみ・ばんごうを えらんでね。"); return; }
+  const logs = DB.logs.filter(g => g.pid === p.id);
 
   if (!logs.length) {
     alert("おくる きろくが ありません。");
     return;
   }
 
-  // 個人名・学年・組・番号は除外してCSVデータを生成
-  const rows = [["たんげんめい", "ひづけ", "もんだい", "てんすう", "かかったじかん(びょう)", "しき", "こたえ", "まるばつ", "かかったかいすう", "1かいめ(びょう)", "2かいめ(びょう)", "3かいめ(びょう)"]];
+  $("doSubmitBtn").disabled = true;
+  $("cancelSubmitBtn").disabled = $("backSubmitBtn").disabled = true;
+
+  // 学校番号を暗号化（できないときは送信しない）
+  const secret = {};
+  try {
+    for (const code of [SCHOOL.code, ...logs.map(g => g.school && g.school.code).filter(Boolean)]) {
+      secret[code] = await encryptCode(code);
+    }
+  } catch (err) {
+    submitStatus.style.color = "var(--red)";
+    submitStatus.textContent = "この がめんでは あんごうか できないので、おくれません。せんせいに しらせてね。";
+    $("doSubmitBtn").disabled = $("cancelSubmitBtn").disabled = $("backSubmitBtn").disabled = false;
+    return;
+  }
+  const sentUpTo = Math.max(...logs.map(g => g.at));
+  const kumi = String(Number(p.kumi) + KUMI_OFFSET);
+  const ban = String(Number(p.ban) + BAN_OFFSET);
+
+  // 個人名（なまえ）は除外。学校番号・学年・組・番号は列として追加してCSVデータを生成
+  const rows = [[
+    "学校番号", "学年", "組", "番号",
+    "たんげんめい", "ひづけ", "コース", "てんすう", "かかったじかん(びょう)",
+    "もんだい", "せいかい", "まるばつ", "かかったかいすう",
+    "1かいめ(かいとう)", "1かいめ(びょう)",
+    "2かいめ(かいとう)", "2かいめ(びょう)",
+    "3かいめ(かいとう)", "3かいめ(びょう)"
+  ]];
   logs.forEach(g => {
     g.items.forEach(it => {
+      const a1 = (it.answers && it.answers[0] != null) ? it.answers[0] : "";
       const t1 = (it.times && it.times[0] != null) ? it.times[0] : "";
+      const a2 = (it.answers && it.answers[1] != null) ? it.answers[1] : "";
       const t2 = (it.times && it.times[1] != null) ? it.times[1] : "";
+      const a3 = (it.answers && it.answers[2] != null) ? it.answers[2] : "";
       const t3 = (it.times && it.times[2] != null) ? it.times[2] : "";
+      const triesCount = (it.answers && it.answers.length) ? it.answers.length : (it.tries || (it.ok ? 1 : 0));
       rows.push([
+        secret[(g.school && g.school.code) || SCHOOL.code],
+        p.nen,
+        kumi,
+        ban,
         UNIT_TITLE,
         new Date(g.at).toLocaleString("ja-JP"),
         g.kind,
         g.ten,
         g.sec,
         it.q,
-        it.user,
+        it.ans,
         it.ok ? "○" : "×",
-        it.tries,
+        triesCount,
+        a1,
         t1,
+        a2,
         t2,
+        a3,
         t3
       ]);
     });
   });
 
-  const csvText = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  // Excelで直接開いたときの文字化けを防ぐため、先頭にUTF-8 BOM (\uFEFF) を付与
+  const csvText = "\uFEFF" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
 
-  $("doSubmitBtn").disabled = true;
+  const fileName = makeSubmitFileName(p, new Date(), secret[SCHOOL.code]);
+
   submitStatus.style.color = "var(--blue-deep)";
   submitStatus.textContent = "おくっているよ... そのまま まってね";
 
   try {
+    // GAS側で filename / fileName / customFileName / schoolCode / schoolId などの
+    // 異なるパラメータ命名に対応できるよう全パターンを包括して送信
     await fetch(GAS_SUBMIT_URL, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        fileName: fileName,
+        filename: fileName,
+        name: fileName,
+        customFileName: fileName,
+        schoolCode: secret[SCHOOL.code],
+        school_code: secret[SCHOOL.code],
+        schoolId: secret[SCHOOL.code],
+        schoolName: "",
+        nen: p.nen,
+        grade: p.nen,
+        kumi: kumi,
+        class: kumi,
+        ban: ban,
+        number: ban,
         unit: UNIT_TITLE,
-        csvContent: csvText
+        csvContent: csvText,
+        csv: csvText,
+        content: csvText
       })
     });
 
     submitStatus.style.color = "var(--green-deep)";
     submitStatus.textContent = "✅ せんせいに おくれたよ！ありがとう！";
+    p.sentAt = sentUpTo;
+    dbSave();
     setTimeout(() => {
-      submitModal.classList.remove("active");
-    }, 2000);
+      if (pendingHref) location.href = pendingHref;
+      else submitModal.classList.remove("active");
+    }, 1800);
 
   } catch (err) {
     submitStatus.style.color = "var(--red)";
     submitStatus.textContent = "うまく おくれませんでした。でんぱを たしかめてね。";
-    $("doSubmitBtn").disabled = false;
+    $("doSubmitBtn").disabled = $("cancelSubmitBtn").disabled = $("backSubmitBtn").disabled = false;
   }
 });
 
@@ -1385,7 +1587,7 @@ $("toMenuBtn").addEventListener("click",()=>{ beep("tap"); show("menu"); });
 $("keypad").addEventListener("click",(e)=>{ const b=e.target.closest(".key"); if(b) pressKey(b.dataset.k); });
 $("soundBtn").addEventListener("click",()=>{ state.soundOn=!state.soundOn; $("soundBtn").textContent=state.soundOn?"🔊":"🔇"; });
 document.addEventListener("keydown",(e)=>{
-  if(!screens.play.classList.contains("active")) return;
+  if(!screens.play.classList.contains("active") || submitModal.classList.contains("active")) return;
   if(e.key>="0"&&e.key<="9"){ pressKey(e.key); e.preventDefault(); }
   else if(e.key==="Backspace"){ pressKey("del"); e.preventDefault(); }
   else if(e.key==="Enter"){ pressKey("enter"); e.preventDefault(); }
@@ -1395,6 +1597,11 @@ document.addEventListener("keydown",(e)=>{
 buildMenu();
 updateWhoBadge();
 updateStepperUI();
+renderSchoolStrip();
+if(SCHOOL){
+  const q = new URLSearchParams({ sc:SCHOOL.code, st:SCHOOL.type||"", sct:SCHOOL.city||"", sck:SCHOOL.cityKana||"", sn:SCHOOL.name, sk:SCHOOL.kana||"" }).toString();
+  document.querySelectorAll('a[href="wnmenu.html"]').forEach(a => a.setAttribute("href", "wnmenu.html?" + q));
+}
 </script>
 </body>
 </html>

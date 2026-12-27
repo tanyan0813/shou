@@ -60,6 +60,20 @@
   }
   .who .badge:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(55,66,74,.10);}
 
+  /* ---- 学校表示 ---- */
+  .school-strip{
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;
+    margin:-4px 0 14px;padding:8px 14px 5px;text-decoration:none;color:var(--ink);
+    background:var(--card);border:2px solid var(--green);border-radius:16px;
+    box-shadow:0 3px 0 rgba(39,152,98,.18);font-weight:900;font-size:14px;line-height:1.9;
+  }
+  .school-strip:active{transform:translateY(2px);box-shadow:none;}
+  .school-strip.none{border-color:#DDE7E3;border-style:dashed;color:var(--ink-soft);box-shadow:none;padding:8px 14px;}
+  .school-strip ruby{ruby-position:over;} .school-strip rt{font-size:.55em;font-weight:700;color:var(--ink-soft);}
+  .school-strip .sc-city{font-size:12px;color:var(--ink-soft);}
+  .school-strip .sc-code{background:var(--green);color:#fff;border-radius:6px;padding:0 7px;font-family:"M PLUS Rounded 1c";font-size:12px;line-height:1.6;}
+  .school-strip .sc-chg{font-size:11px;color:var(--green-deep);}
+
   .screen{display:none;animation:pop .3s ease;}
   .screen.active{display:block;}
   @keyframes pop{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
@@ -304,6 +318,8 @@
     </div>
   </header>
 
+  <a href="dmenu.html" class="school-strip none" id="schoolStrip" title="がっこうを えらびなおす"></a>
+
   <!-- TITLE -->
   <section class="screen active" id="titleScreen">
     <div class="title-card">
@@ -319,7 +335,7 @@
       </div>
       <button class="big-btn" id="startBtn">はじめる ▶</button>
       <div class="credit">
-        岐阜女子大学（安藤忠展） Ver 5.01 ／ Webばん
+        岐阜女子大学（安藤忠展） Ver 6.00 ／ Webばん
       </div>
     </div>
   </section>
@@ -351,15 +367,15 @@
       <div class="stamp" id="stamp"></div>
     </div>
     <div class="keypad" id="keypad">
-      <button class="key" data-k="1">1</button>
-      <button class="key" data-k="2">2</button>
-      <button class="key" data-k="3">3</button>
-      <button class="key" data-k="4">4</button>
-      <button class="key" data-k="5">5</button>
-      <button class="key" data-k="6">6</button>
       <button class="key" data-k="7">7</button>
       <button class="key" data-k="8">8</button>
       <button class="key" data-k="9">9</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
       <button class="key del" data-k="del">⌫</button>
       <button class="key" data-k="0">0</button>
       <button class="key enter" data-k="enter">こたえ</button>
@@ -479,17 +495,19 @@
 <!-- ===== 学習履歴提出ダイアログ ===== -->
 <div class="modal-overlay" id="submitModal">
   <div class="modal-card">
-    <h3>📤 がくしゅうの きろくを おくる</h3>
+    <h3 id="submitTitle">📤 がくしゅうの きろくを おくる</h3>
     <div class="modal-desc">
       れんしゅうした きろくを せんせいに おくって、べんきょうの けんきゅうの おてつだいを します。<br>
       <div class="modal-notice">
-        ※ おなまえ や がくねん・くみ・ばんごう は おくられません。<br>
-        ※ もんだい・こたえ・まるばつ・かかった じかん だけが あんぜんに おくられます。
+        ※ おなまえ と がっこうの なまえ は おくられません。<br>
+        ※ がっこうばんごう・くみ・ばんごう は、わからない かたちに かえて おくります。<br>
+        ※ がっこうばんごう・がくねん・くみ・ばんごう と、もんだい・こたえ・まるばつ・かかった じかん が おくられます。
       </div>
     </div>
     <div class="rowbtns">
       <button class="sbtn pur" id="doSubmitBtn" style="font-size:15px;padding:12px 24px;">おくる</button>
       <button class="sbtn" id="cancelSubmitBtn" style="font-size:15px;padding:12px 20px;">やめる</button>
+      <button class="sbtn" id="backSubmitBtn" style="font-size:15px;padding:12px 20px;display:none;">もどる</button>
     </div>
     <div id="submitStatus" style="margin-top:12px;font-size:13px;font-weight:900;"></div>
   </div>
@@ -498,19 +516,23 @@
 <script>
 /* =========================================================
    ひきざん の れんしゅう  —  Web版 + 学習記録システム
-   Ver 5.01
+   Ver 6.00
    原作: N88-BASIC "HIKI1.BAS" Ver 3.01 のロジックを移植
    ========================================================= */
 
+// 大日本図書「算数 1年」年間指導計画の ひき算の順
 const MODES = [
-  { ex:"8 − 3",   bracket:"1けた − 1けた・くりさがりなし", hint:true  }, //1 D.SET.1
-  { ex:"15 − 3",  bracket:"2けた − 1けた・くりさがりなし", hint:false }, //2 D.SET.2
-  { ex:"13 − 9",  bracket:"2けた − 1けた・くりさがりあり", hint:false }, //3 D.SET.3
-  { ex:"34 − 4",  bracket:"2けた − 1けた・くりさがりなし", hint:false }, //4 D.SET.4
-  { ex:"70 − 20", bracket:"2けた − 2けた・くりさがりなし", hint:false }, //5 D.SET.5
-  { ex:"27 − 3",  bracket:"2けた − 1けた・くりさがりなし", hint:false }, //6 D.SET.6
-  { ex:"57 − 20", bracket:"2けた − 2けた・くりさがりなし", hint:false }, //7 D.SET.7
-  { ex:"2 − 0",   bracket:"0が ある ひきざん",              hint:false }, //8 D.SET.8
+  { ex:"8 − 3",     bracket:"10までの ひきざん",          hint:true  }, //1
+  { ex:"10 − 4",    bracket:"10から ひく",                hint:true  }, //2
+  { ex:"4 − 0",     bracket:"0の ひきざん",               hint:false }, //3
+  { ex:"16 − 6",    bracket:"こたえが 10",                hint:true  }, //4
+  { ex:"15 − 3",    bracket:"くりさがりなし",             hint:true  }, //5
+  { ex:"9 − 3 − 2", bracket:"3つの かずの ひきざん",      hint:true  }, //6
+  { ex:"13 − 9",    bracket:"くりさがり（ひく数 6〜9）",  hint:true  }, //7
+  { ex:"12 − 3",    bracket:"くりさがり（ひく数 2〜5）",  hint:true  }, //8
+  { ex:"70 − 30",   bracket:"何十 − 何十",                hint:false }, //9
+  { ex:"100 − 40",  bracket:"100 − 何十",                 hint:false }, //10
+  { ex:"27 − 3",    bracket:"2けた − 1けた",              hint:false }, //11
 ];
 
 const PROBLEMS_PER_ROUND = 5;
@@ -520,30 +542,40 @@ const REVIEW_INDEX = 99;
 const rnd = () => Math.random();
 const fix = (x) => Math.trunc(x);
 
-// --- 原作の乱数生成を忠実に移植（HIKI1 の D.SET.1〜8）---
+// --- 問題づくり（mode: 1..11）---
+const ri = (min,max) => min + fix((max-min+1)*rnd());
 function generatePair(mode){
-  let a,b;
   switch(mode){
-    case 1:{ do{ a=fix(8.9*rnd()+1); b=fix(8.9*rnd()+1); }while(a<=b); break; }
-    case 2:{ do{ a=fix(8.9*rnd())+1; b=fix(8.9*rnd())+1; }while(a<=b); a=10+a; break; }
-    case 3:{ do{ a=fix(8.9*rnd())+1; b=fix(8.9*rnd())+1; }while(a>=b); a=10+a; break; }
-    case 4:{ a=fix(8.9*rnd())+1; b=a; const t=fix(8.9*rnd())+1; a=10*t+a; break; }
-    case 5:{ do{ a=fix(8.9*rnd()+1); b=fix(8.9*rnd()+1); }while(a<=b); a=10*a; b=10*b; break; }
-    case 6:{ let u,bb; do{ u=fix(8.9*rnd())+1; bb=fix(8.9*rnd())+1; }while(u<=bb); const t=fix(8.9*rnd())+1; a=10*t+u; b=bb; break; }
-    case 7:{ const u=fix(8.9*rnd())+1; let t1,t2; do{ t1=fix(8.9*rnd())+1; t2=fix(8.9*rnd()+1); }while(t1<=t2); a=10*t1+u; b=10*t2; break; }
-    case 8:{ const n=fix(8.9*rnd())+1; const s=fix(1.9*rnd()+1); if(s===1){a=n;b=n;}else{a=n;b=0;} break; }
+    case 1:  { const a=ri(2,9); return {a, b:ri(1,a-1)}; }
+    case 2:  return {a:10, b:ri(1,9)};
+    case 3:  { const n=ri(1,10); const t=ri(1,5); return t<=2 ? {a:n,b:0} : t<=4 ? {a:n,b:n} : {a:0,b:0}; }
+    case 4:  { const u=ri(1,9); return {a:10+u, b:u}; }
+    case 5:  { const u=ri(2,9); return {a:10+u, b:ri(1,u-1)}; }
+    case 6:  { if(rnd()<0.5){ const a=ri(5,10), b=ri(1,a-2); return {a, b, c:ri(1,a-b-1)}; }
+               const u=ri(1,8); return {a:10+u, b:u, c:ri(1,8)}; }          // 12−2−5 の形
+    case 7:  { const b=ri(6,9); return {a:10+ri(1,b-1), b}; }
+    case 8:  { const b=ri(2,5); return {a:10+ri(1,b-1), b}; }
+    case 9:  { const a=ri(3,9); return {a:10*a, b:10*ri(1,a-1)}; }
+    case 10: return {a:100, b:10*ri(1,9)};
+    case 11: { const u=ri(2,9); return {a:10*ri(2,9)+u, b:ri(1,u-1)}; }
   }
-  return {a,b};
+}
+const hasC = (p) => typeof p.c==="number";
+const answerOf = (p) => p.a - p.b - (hasC(p)?p.c:0);
+const qText = (p) => `${p.a}−${p.b}` + (hasC(p) ? `−${p.c}` : "");
+const eqHTML = (p) => `<span>${p.a}</span><span class="op">−</span><span>${p.b}</span>` +
+  (hasC(p) ? `<span class="op">−</span><span>${p.c}</span>` : "") + `<span class="eq">＝</span>`;
+function makeProblem(p, hint){
+  return { a:p.a, b:p.b, c:p.c, answer:answerOf(p), hint:hint, tries:0, correct:false, userAnswer:"", times:[], answers:[] };
 }
 
 function buildRound(modeIndex){
-  const mode = modeIndex+1;
   const seen = new Set(); const list = [];
   for(let i=0;i<PROBLEMS_PER_ROUND;i++){
     let p, guard=0;
-    do{ p=generatePair(mode); guard++; }while(seen.has(p.a+"_"+p.b) && guard<400);
-    seen.add(p.a+"_"+p.b);
-    list.push({ a:p.a, b:p.b, answer:p.a-p.b, hint:MODES[modeIndex].hint, tries:0, correct:false, userAnswer:"", times:[] });
+    do{ p=generatePair(modeIndex+1); guard++; }while(seen.has(qText(p)) && guard<400);
+    seen.add(qText(p));
+    list.push(makeProblem(p, MODES[modeIndex].hint));
   }
   return list;
 }
@@ -552,6 +584,46 @@ const MSG = {
   perfect:"よくできました！", good:"あともうすこし！", more:"もっとがんばろう！",
   miss0:"まちがっていますよ！", miss1:"もういちど かんがえよう！", miss2:"おはじきをみて、かんがえよう！",
 };
+
+/* =========================================================
+   学校情報（dmenu.html で選んだ学校を引き継ぐ）
+   優先順: URL パラメータ → localStorage("drill_school_info")
+   ========================================================= */
+const SCHOOL_KEY = "drill_school_info";
+let SCHOOL = null;
+(function loadSchool(){
+  let s = null;
+  try{
+    const q = new URLSearchParams(location.search);
+    if(q.get("sc")) s = { code:q.get("sc"), type:q.get("st")||"", city:q.get("sct")||"", cityKana:q.get("sck")||"", name:q.get("sn")||"", kana:q.get("sk")||"" };
+  }catch(e){}
+  if(s && /^\d{5}$/.test(s.code)){
+    try{ localStorage.setItem(SCHOOL_KEY, JSON.stringify(s)); }catch(e){}
+  }else{
+    s = null;
+    try{ s = JSON.parse(localStorage.getItem(SCHOOL_KEY) || "null"); }catch(e){}
+  }
+  SCHOOL = (s && /^\d{5}$/.test(String(s.code)) && s.name) ? s : null;
+})();
+function renderSchoolStrip(){
+  const el = document.getElementById("schoolStrip");
+  el.textContent = "";
+  if(!SCHOOL){
+    el.className = "school-strip none";
+    el.textContent = "🏫 がっこうが えらばれていません（ここを おして えらぶ）";
+    return;
+  }
+  el.className = "school-strip";
+  const add = (tag, cls, text) => { const n = document.createElement(tag); if(cls) n.className = cls; n.textContent = text; el.appendChild(n); return n; };
+  add("span", "", "🏫");
+  const r = document.createElement("ruby");
+  r.appendChild(document.createTextNode(SCHOOL.name));
+  if(SCHOOL.kana){ const rt = document.createElement("rt"); rt.textContent = SCHOOL.kana; r.appendChild(rt); }
+  el.appendChild(r);
+  if(SCHOOL.city) add("span", "sc-city", SCHOOL.city);
+  add("span", "sc-code", SCHOOL.code);
+  add("span", "sc-chg", "えらびなおす ▶");
+}
 
 /* =========================================================
    学習記録ストレージ
@@ -592,7 +664,7 @@ function updateWhoBadge(){
 
 function modeKindName(modeIndex){
   if(modeIndex === REVIEW_INDEX) return "まちがいなおし コース";
-  return `＜${modeIndex+1}＞ ${MODES[modeIndex].ex}`;
+  return `＜${modeIndex+1}＞ ${MODES[modeIndex].ex}（${MODES[modeIndex].bracket}）`;
 }
 
 function saveCurrentLog(score, sec){
@@ -600,15 +672,17 @@ function saveCurrentLog(score, sec){
   if(!p) return;
   const items = state.problems.filter(it => it).map(it => {
     return {
-      q: `${it.a}−${it.b}`,
+      q: qText(it),
       a: it.a,
       b: it.b,
+      c: it.c,
       hint: it.hint,
       ans: it.answer,
       user: it.userAnswer || "",
       ok: it.correct,
       tries: it.tries,
-      times: it.times || []
+      times: it.times || [],
+      answers: it.answers || []
     };
   });
   DB.logs.push({
@@ -618,6 +692,7 @@ function saveCurrentLog(score, sec){
     kind: modeKindName(state.modeIndex),
     ten: score,
     sec: sec,
+    school: SCHOOL ? { code: SCHOOL.code, name: SCHOOL.name } : null,
     items: items
   });
   dbSave();
@@ -636,6 +711,7 @@ function missPool(){
         q: it.q,
         a: it.a,
         b: it.b,
+        c: it.c,
         hint: it.hint,
         ans: it.ans,
         state: state,
@@ -720,23 +796,22 @@ function startReviewCourse(){
   shuffle(pool.miss).forEach(x => {
     if(list.length >= PROBLEMS_PER_ROUND || seen.has(x.q)) return;
     seen.add(x.q);
-    list.push({ a:x.a, b:x.b, answer:x.ans, hint:x.hint, tries:0, correct:false, userAnswer:"", times:[] });
+    list.push({ a:x.a, b:x.b, c:x.c, answer:x.ans, hint:x.hint, tries:0, correct:false, userAnswer:"", times:[], answers:[] });
   });
   shuffle(pool.shaky).forEach(x => {
     if(list.length >= PROBLEMS_PER_ROUND || seen.has(x.q)) return;
     seen.add(x.q);
-    list.push({ a:x.a, b:x.b, answer:x.ans, hint:x.hint, tries:0, correct:false, userAnswer:"", times:[] });
+    list.push({ a:x.a, b:x.b, c:x.c, answer:x.ans, hint:x.hint, tries:0, correct:false, userAnswer:"", times:[], answers:[] });
   });
 
   let guard = 0;
   while(list.length < PROBLEMS_PER_ROUND && guard < 300){
     guard++;
-    const rMode = fix(7.9*rnd()); // 0〜7
+    const rMode = fix(MODES.length*rnd());
     const p = generatePair(rMode + 1);
-    const qStr = `${p.a}−${p.b}`;
-    if(seen.has(qStr)) continue;
-    seen.add(qStr);
-    list.push({ a:p.a, b:p.b, answer:p.a-p.b, hint:MODES[rMode].hint, tries:0, correct:false, userAnswer:"", times:[] });
+    if(seen.has(qText(p))) continue;
+    seen.add(qText(p));
+    list.push(makeProblem(p, MODES[rMode].hint));
   }
 
   state.modeIndex = REVIEW_INDEX;
@@ -773,7 +848,7 @@ function renderProblem(){
 
   const bracketText = state.modeIndex === REVIEW_INDEX ? "まちがいなおし" : (MODES[state.modeIndex].bracket || "");
   $("bracket").textContent="［"+bracketText+"］";
-  $("equation").innerHTML=`<span>${p.a}</span><span class="op">−</span><span>${p.b}</span><span class="eq">＝</span><span class="ansbox" id="ansbox"></span>`;
+  $("equation").innerHTML=eqHTML(p)+`<span class="ansbox" id="ansbox"></span>`;
   $("msg").textContent=""; $("msg").className="msg";
   $("ohajiki").className="ohajiki"; $("ohajiki").innerHTML="";
   $("reveal").className="reveal"; $("reveal").innerHTML="";
@@ -801,6 +876,8 @@ function submit(){
   const spentSec = Math.max(0.1, Math.round(((Date.now() - (state.qStartTime || Date.now())) / 1000) * 10) / 10);
   if(!p.times) p.times = [];
   p.times.push(spentSec);
+  if(!p.answers) p.answers = [];
+  p.answers.push(state.input);
 
   if(parseInt(state.input,10)===p.answer) onCorrect(p); else onWrong(p);
 }
@@ -817,7 +894,7 @@ function onWrong(p){
   if(p.tries>=MAX_TRIES){
     msg.textContent=MSG.miss0; msg.className="msg bad";
     p.correct=false; p.userAnswer=state.input;
-    $("reveal").innerHTML=`こたえは ${p.a}−${p.b}＝ <b>${p.answer}</b>`;
+    $("reveal").innerHTML=`こたえは ${qText(p)}＝ <b>${p.answer}</b>`;
     $("reveal").classList.add("show");
     setTimeout(nextProblem,2200);
   }else{
@@ -846,13 +923,14 @@ function showOhajiki(p){
   g1.innerHTML=`<span class="tag">${p.a}</span>`;
   for(let i=0;i<p.a;i++){ const b=document.createElement("div"); b.className="bead b1"; b.style.animationDelay=(i*0.04)+"s"; g1.appendChild(b); }
   wrap.appendChild(g1);
-  if(p.b>0){
+  [p.b, p.c].forEach(n=>{
+    if(!(n>0)) return;
     const m=document.createElement("div"); m.className="oh-minus"; m.textContent="−"; wrap.appendChild(m);
     const g2=document.createElement("div"); g2.className="bead-group take";
-    g2.innerHTML=`<span class="tag">${p.b}</span>`;
-    for(let i=0;i<p.b;i++){ const b=document.createElement("div"); b.className="bead b2"; b.style.animationDelay=(i*0.04)+"s"; g2.appendChild(b); }
+    g2.innerHTML=`<span class="tag">${n}</span>`;
+    for(let i=0;i<n;i++){ const b=document.createElement("div"); b.className="bead b2"; b.style.animationDelay=(i*0.04)+"s"; g2.appendChild(b); }
     wrap.appendChild(g2);
-  }
+  });
   wrap.classList.add("show");
 }
 
@@ -885,7 +963,7 @@ function finishRound(){
     const row=document.createElement("div"); row.className="review-row";
     let ansHtml=p.correct?`<span class="rc">${p.answer}</span>`:`<span class="ra wrong">${p.userAnswer!==""?p.userAnswer:"―"}</span><span class="rc">${p.answer}</span>`;
     row.innerHTML=`<span class="rmark ${p.correct?'ok':'ng'}">${p.correct?'○':'✕'}</span>`+
-      `<span class="rq num">${p.a}<span class="op">−</span>${p.b}<span class="op">＝</span></span>`+
+      `<span class="rq num">${eqHTML(p)}</span>`+
       `<span class="num">${ansHtml}</span>`;
     rv.appendChild(row);
   });
@@ -1011,10 +1089,13 @@ $("missStartBtn").addEventListener("click", () => { beep("tap"); startReviewCour
 function detailHTML(g){
   let h = '';
   g.items.forEach(it => {
-    const timeStrs = (it.times || []).map((t, idx) => (idx + 1) + 'かいめ:' + t + 'びょう').join(' / ');
-    h += `<div class="${it.ok ? '' : 'ng'}">${it.ok ? '○' : '✕'} ${it.q} ＝ ${it.user || '―'}` +
-      (it.ok ? '' : ` （せいかい＝${it.ans}）`) +
-      ` <span class="time-meta">[${it.tries}かいで せいかい${timeStrs ? ' : ' + timeStrs : ''}]</span>` +
+    const detailStrs = (it.answers || []).map((ans, idx) => {
+      const sec = (it.times && it.times[idx] != null) ? it.times[idx] : "";
+      return (idx + 1) + 'かいめ: ' + ans + ' (' + sec + 'びょう)';
+    }).join(' / ');
+    const count = (it.answers && it.answers.length) ? it.answers.length : (it.tries || (it.ok ? 1 : 0));
+    h += `<div class="${it.ok ? '' : 'ng'}">${it.ok ? '○' : '✕'} ${it.q} ＝ ${it.ans}` +
+      ` <span class="time-meta">[${count}かい挑戦${detailStrs ? ' : ' + detailStrs : ''}]</span>` +
       `</div>`;
   });
   return h;
@@ -1130,25 +1211,45 @@ $("csvBtn").addEventListener("click", () => {
   const p = curPerson();
   const logs = DB.logs.filter(g => p && g.pid === p.id);
   if(!p || !logs.length){ alert("のこす きろくが ありません。"); return; }
-  const rows = [["なまえ", "ひづけ", "コース", "てんすう", "かかったじかん(びょう)", "もんだい", "こたえ", "まるばつ", "かかったかいすう", "1かいめ(びょう)", "2かいめ(びょう)", "3かいめ(びょう)"]];
+  const rows = [[
+    "学校番号", "学年", "組", "番号",
+    "たんげんめい", "ひづけ", "コース", "てんすう", "かかったじかん(びょう)",
+    "もんだい", "せいかい", "まるばつ", "かかったかいすう",
+    "1かいめ(かいとう)", "1かいめ(びょう)",
+    "2かいめ(かいとう)", "2かいめ(びょう)",
+    "3かいめ(かいとう)", "3かいめ(びょう)",
+    "学校名"
+  ]];
   logs.forEach(g => {
     g.items.forEach(it => {
+      const a1 = (it.answers && it.answers[0] != null) ? it.answers[0] : "";
       const t1 = (it.times && it.times[0] != null) ? it.times[0] : "";
+      const a2 = (it.answers && it.answers[1] != null) ? it.answers[1] : "";
       const t2 = (it.times && it.times[1] != null) ? it.times[1] : "";
+      const a3 = (it.answers && it.answers[2] != null) ? it.answers[2] : "";
       const t3 = (it.times && it.times[2] != null) ? it.times[2] : "";
+      const triesCount = (it.answers && it.answers.length) ? it.answers.length : (it.tries || (it.ok ? 1 : 0));
       rows.push([
-        personLabel(p),
+        (g.school && g.school.code) || (SCHOOL ? SCHOOL.code : ""),
+        p.nen,
+        p.kumi,
+        p.ban,
+        UNIT_TITLE,
         new Date(g.at).toLocaleString("ja-JP"),
         g.kind,
         g.ten,
         g.sec,
         it.q,
-        it.user,
+        it.ans,
         it.ok ? "○" : "×",
-        it.tries,
+        triesCount,
+        a1,
         t1,
+        a2,
         t2,
-        t3
+        a3,
+        t3,
+        (g.school && g.school.name) || (SCHOOL ? SCHOOL.name : "")
       ]);
     });
   });
@@ -1156,7 +1257,7 @@ $("csvBtn").addEventListener("click", () => {
   const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csv], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "ひきざんれんしゅうきろく_" + p.nen + p.kumi + p.ban + ".csv";
+  a.download = makeSubmitFileName(p, new Date());
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
 });
 
@@ -1176,85 +1277,210 @@ $("whoBadge").addEventListener("click", () => { beep("tap"); openData(); });
 const GAS_SUBMIT_URL = "https://script.google.com/macros/s/AKfycbwZZRqR-XWNFGKkvaAfu_1Pbx1W_mg9O7AuKo3bv45yNOYdCwG7hE03S556tuesNtWX/exec";
 const UNIT_TITLE = "ひきざんのれんしゅう";
 
+/* 送信データの匿名化。学校番号は公開鍵で暗号化する（復元できるのは秘密鍵を持つ先生だけ）。
+   公開鍵は fukugo.html の「鍵を作る」で自動的に書き込まれる */
+const PUBLIC_KEY = "BDdc1A3CjqAhzRH1h1hgKhblLbZFO+MG2iV7Mg2kdffWV3RnBwuJooiDxLn60rcSu1CZ2DEliz66FjtniMrOfyM=";
+const KUMI_OFFSET = 10, BAN_OFFSET = 20;
+async function encryptCode(code){
+  if (!PUBLIC_KEY) throw new Error("no key");
+  const curve = { name:"ECDH", namedCurve:"P-256" };
+  const raw = Uint8Array.from(atob(PUBLIC_KEY), c => c.charCodeAt(0));
+  const teacher = await crypto.subtle.importKey("raw", raw, curve, false, []);
+  const once = await crypto.subtle.generateKey(curve, false, ["deriveBits"]);   // 毎回使い捨て
+  const shared = await crypto.subtle.deriveBits({ name:"ECDH", public:teacher }, once.privateKey, 256);
+  const key = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", shared), "AES-GCM", false, ["encrypt"]);
+  const body = await crypto.subtle.encrypt({ name:"AES-GCM", iv:new Uint8Array(12) }, key, new TextEncoder().encode(String(code)));
+  const bytes = [...new Uint8Array(await crypto.subtle.exportKey("raw", once.publicKey)), ...new Uint8Array(body)];
+  // ファイル名の区切り「_」と重ならない文字にする
+  return "P" + btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "~").replace(/=+$/, "");
+}
+
 const submitModal = $("submitModal");
 const submitStatus = $("submitStatus");
 
 $("openSubmitBtn").addEventListener("click", function() {
   const p = curPerson();
+  if (!p) {
+    alert("さきに がくねん・くみ・ばんごうを えらんでね。（うえの なまえの ところを おすと えらべるよ）");
+    return;
+  }
+  if (!SCHOOL) {
+    alert("さきに がっこうを えらんでね。（うえの がっこうの ところを おすと えらべるよ）");
+    return;
+  }
   const logs = DB.logs.filter(g => !p || g.pid === p.id);
   if (!logs.length) {
     alert("まだ れんしゅうの きろくが ないよ。すこし れんしゅうしてから おくってね。");
     return;
   }
+  openSubmitDialog(null);
+});
+
+/* href があれば「移動する前の確認」、なければ通常の送信画面 */
+let pendingHref = null;
+function openSubmitDialog(href){
+  pendingHref = href;
+  $("submitTitle").textContent = href ? "📤 がくしゅうの きろくを おくりますか？" : "📤 がくしゅうの きろくを おくる";
+  $("doSubmitBtn").textContent = href ? "おくって すすむ" : "おくる";
+  $("cancelSubmitBtn").textContent = href ? "おくらないで すすむ" : "やめる";
+  $("backSubmitBtn").style.display = href ? "" : "none";
+  $("doSubmitBtn").disabled = $("cancelSubmitBtn").disabled = $("backSubmitBtn").disabled = false;
   submitStatus.textContent = "";
-  $("doSubmitBtn").disabled = false;
   submitModal.classList.add("active");
+}
+
+// ほかのファイルへ移る前に、まだ送っていない記録があれば確認する
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href]");
+  if (!a || a.hasAttribute("download")) return;   // CSV保存用のリンクは対象外
+  const p = curPerson();
+  if (!p || !SCHOOL || !DB.logs.some(g => g.pid === p.id && g.at > (p.sentAt || 0))) return;
+  e.preventDefault();
+  openSubmitDialog(a.href);
 });
 
 $("cancelSubmitBtn").addEventListener("click", function() {
+  if (pendingHref) location.href = pendingHref;
+  else submitModal.classList.remove("active");
+});
+$("backSubmitBtn").addEventListener("click", function() {
   submitModal.classList.remove("active");
 });
 
+const pad2 = n => ("0" + n).slice(-2);
+// ファイル名仕様: 年月日_時刻_学校番号_学年_組_番号.csv
+// 例) 20261026_143005_30101_3_02_15.csv
+function makeSubmitFileName(p, d, secretCode){
+  const stamp = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + "_" +
+                pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+  const scCode = (SCHOOL && SCHOOL.code) ? SCHOOL.code : "00000";
+  // 送信するとき（secretCode あり）は、暗号化した学校番号と、ずらした組・番号を使う
+  const who = secretCode ? [secretCode, p.nen, Number(p.kumi) + KUMI_OFFSET, Number(p.ban) + BAN_OFFSET]
+                         : [scCode, p.nen, p.kumi, p.ban];
+  return [stamp, ...who].join("_") + ".csv";
+}
+
 $("doSubmitBtn").addEventListener("click", async function() {
   const p = curPerson();
-  const logs = DB.logs.filter(g => !p || g.pid === p.id);
+  if (!p || !SCHOOL) { alert("がっこう と がくねん・くみ・ばんごうを えらんでね。"); return; }
+  const logs = DB.logs.filter(g => g.pid === p.id);
 
   if (!logs.length) {
     alert("おくる きろくが ありません。");
     return;
   }
 
-  // 個人名・学年・組・番号は完全に除外してCSVデータを生成
-  const rows = [["たんげんめい", "ひづけ", "コース", "てんすう", "かかったじかん(びょう)", "もんだい", "こたえ", "まるばつ", "かかったかいすう", "1かいめ(びょう)", "2かいめ(びょう)", "3かいめ(びょう)"]];
+  $("doSubmitBtn").disabled = true;
+  $("cancelSubmitBtn").disabled = $("backSubmitBtn").disabled = true;
+
+  // 学校番号を暗号化（できないときは送信しない）
+  const secret = {};
+  try {
+    for (const code of [SCHOOL.code, ...logs.map(g => g.school && g.school.code).filter(Boolean)]) {
+      secret[code] = await encryptCode(code);
+    }
+  } catch (err) {
+    submitStatus.style.color = "var(--red)";
+    submitStatus.textContent = "この がめんでは あんごうか できないので、おくれません。せんせいに しらせてね。";
+    $("doSubmitBtn").disabled = $("cancelSubmitBtn").disabled = $("backSubmitBtn").disabled = false;
+    return;
+  }
+  const sentUpTo = Math.max(...logs.map(g => g.at));
+  const kumi = String(Number(p.kumi) + KUMI_OFFSET);
+  const ban = String(Number(p.ban) + BAN_OFFSET);
+
+  // 個人名（なまえ）は除外。学校番号・学年・組・番号は列として追加してCSVデータを生成
+  const rows = [[
+    "学校番号", "学年", "組", "番号",
+    "たんげんめい", "ひづけ", "コース", "てんすう", "かかったじかん(びょう)",
+    "もんだい", "せいかい", "まるばつ", "かかったかいすう",
+    "1かいめ(かいとう)", "1かいめ(びょう)",
+    "2かいめ(かいとう)", "2かいめ(びょう)",
+    "3かいめ(かいとう)", "3かいめ(びょう)"
+  ]];
   logs.forEach(g => {
     g.items.forEach(it => {
+      const a1 = (it.answers && it.answers[0] != null) ? it.answers[0] : "";
       const t1 = (it.times && it.times[0] != null) ? it.times[0] : "";
+      const a2 = (it.answers && it.answers[1] != null) ? it.answers[1] : "";
       const t2 = (it.times && it.times[1] != null) ? it.times[1] : "";
+      const a3 = (it.answers && it.answers[2] != null) ? it.answers[2] : "";
       const t3 = (it.times && it.times[2] != null) ? it.times[2] : "";
+      const triesCount = (it.answers && it.answers.length) ? it.answers.length : (it.tries || (it.ok ? 1 : 0));
       rows.push([
+        secret[(g.school && g.school.code) || SCHOOL.code],
+        p.nen,
+        kumi,
+        ban,
         UNIT_TITLE,
         new Date(g.at).toLocaleString("ja-JP"),
         g.kind,
         g.ten,
         g.sec,
         it.q,
-        it.user,
+        it.ans,
         it.ok ? "○" : "×",
-        it.tries,
+        triesCount,
+        a1,
         t1,
+        a2,
         t2,
+        a3,
         t3
       ]);
     });
   });
 
-  const csvText = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  // Excelで直接開いたときの文字化けを防ぐため、先頭にUTF-8 BOM (\uFEFF) を付与
+  const csvText = "\uFEFF" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
 
-  $("doSubmitBtn").disabled = true;
+  const fileName = makeSubmitFileName(p, new Date(), secret[SCHOOL.code]);
+
   submitStatus.style.color = "var(--blue-deep)";
   submitStatus.textContent = "おくっているよ... そのまま まってね";
 
   try {
+    // GAS側で filename / fileName / customFileName / schoolCode / schoolId などの
+    // 異なるパラメータ命名に対応できるよう全パターンを包括して送信
     await fetch(GAS_SUBMIT_URL, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        fileName: fileName,
+        filename: fileName,
+        name: fileName,
+        customFileName: fileName,
+        schoolCode: secret[SCHOOL.code],
+        school_code: secret[SCHOOL.code],
+        schoolId: secret[SCHOOL.code],
+        schoolName: "",
+        nen: p.nen,
+        grade: p.nen,
+        kumi: kumi,
+        class: kumi,
+        ban: ban,
+        number: ban,
         unit: UNIT_TITLE,
-        csvContent: csvText
+        csvContent: csvText,
+        csv: csvText,
+        content: csvText
       })
     });
 
     submitStatus.style.color = "var(--green-deep)";
     submitStatus.textContent = "✅ せんせいに おくれたよ！ありがとう！";
+    p.sentAt = sentUpTo;
+    dbSave();
     setTimeout(() => {
-      submitModal.classList.remove("active");
-    }, 2000);
+      if (pendingHref) location.href = pendingHref;
+      else submitModal.classList.remove("active");
+    }, 1800);
 
   } catch (err) {
     submitStatus.style.color = "var(--red)";
     submitStatus.textContent = "うまく おくれませんでした。でんぱを たしかめてね。";
-    $("doSubmitBtn").disabled = false;
+    $("doSubmitBtn").disabled = $("cancelSubmitBtn").disabled = $("backSubmitBtn").disabled = false;
   }
 });
 
@@ -1271,7 +1497,7 @@ $("toMenuBtn").addEventListener("click",()=>{ beep("tap"); show("menu"); });
 $("keypad").addEventListener("click",(e)=>{ const b=e.target.closest(".key"); if(b) pressKey(b.dataset.k); });
 $("soundBtn").addEventListener("click",()=>{ state.soundOn=!state.soundOn; $("soundBtn").textContent=state.soundOn?"🔊":"🔇"; });
 document.addEventListener("keydown",(e)=>{
-  if(!screens.play.classList.contains("active")) return;
+  if(!screens.play.classList.contains("active") || submitModal.classList.contains("active")) return;
   if(e.key>="0"&&e.key<="9"){ pressKey(e.key); e.preventDefault(); }
   else if(e.key==="Backspace"){ pressKey("del"); e.preventDefault(); }
   else if(e.key==="Enter"){ pressKey("enter"); e.preventDefault(); }
@@ -1280,6 +1506,11 @@ document.addEventListener("keydown",(e)=>{
 buildMenu();
 updateWhoBadge();
 updateStepperUI();
+renderSchoolStrip();
+if(SCHOOL){
+  const q = new URLSearchParams({ sc:SCHOOL.code, st:SCHOOL.type||"", sct:SCHOOL.city||"", sck:SCHOOL.cityKana||"", sn:SCHOOL.name, sk:SCHOOL.kana||"" }).toString();
+  document.querySelectorAll('a[href="hnmenu.html"]').forEach(a => a.setAttribute("href", "hnmenu.html?" + q));
+}
 </script>
 </body>
 </html>

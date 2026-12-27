@@ -42,6 +42,15 @@
   .icon-btn{border:none;background:var(--card);border-radius:12px;width:44px;height:38px;font-size:16px;cursor:pointer;color:var(--ink);box-shadow:0 3px 0 rgba(55,66,74,.12);font-family:inherit;transition:transform .08s;}
   .icon-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(55,66,74,.12);}
 
+  /* ---- 学校名・学校番号（dmenu と同じ表示） ---- */
+  header.bar{flex-wrap:wrap;}
+  .logo{white-space:nowrap;}
+  .header-tools{display:flex;align-items:center;gap:8px;margin-left:auto;max-width:100%;}
+  .school-badge{min-width:0;background:var(--card);border:2px solid var(--green);border-radius:999px;padding:9px 12px 5px;font-size:12px;font-weight:900;color:var(--green-deep);box-shadow:0 3px 0 rgba(39,152,98,.2);display:inline-flex;align-items:center;gap:6px;}
+  .school-badge[hidden]{display:none;}
+  .school-badge rt{font-size:7px;font-weight:700;color:var(--green-deep);}
+  .code-pill{background:var(--green);color:#fff;border-radius:6px;padding:1px 6px;font-family:"M PLUS Rounded 1c",sans-serif;}
+
   /* ---- title ---- */
   .title-card{background:var(--card);border-radius:26px;padding:26px 24px 22px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden;margin-bottom:18px;}
   .title-card::before{content:"";position:absolute;inset:8px;border:3px dashed #F0D9A6;border-radius:20px;pointer-events:none;}
@@ -59,7 +68,7 @@
   .menu-head p{margin:0;color:var(--ink-soft);font-weight:700;font-size:13px;}
 
   /* ---- level cards ---- */
-  .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .levels{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:520px;margin:0 auto;}
   @media(max-width:560px){.levels{grid-template-columns:1fr;}}
   .level-card{
     display:block;text-decoration:none;color:var(--ink);background:var(--card);border-radius:22px;
@@ -104,7 +113,13 @@
 <div class="app">
   <header class="bar">
     <div class="logo"><span class="pin">＋</span><b>小数のたしざん</b></div>
-    <button class="icon-btn" id="soundBtn" title="おと">🔊</button>
+    <div class="header-tools">
+      <div class="school-badge" id="schoolBadge" hidden>
+        <span id="badgeSchoolName"></span>
+        <span class="code-pill" id="badgeSchoolCode"></span>
+      </div>
+      <button class="icon-btn" id="soundBtn" title="おと">🔊</button>
+    </div>
   </header>
 
   <div class="title-card">
@@ -117,7 +132,7 @@
 
   <div class="menu-head">
     <h2>メニュー</h2>
-    <p>むずかしさを えらんでね（ばんごうキー 1・2・3 でも えらべます）</p>
+    <p>むずかしさを えらんでね（ばんごうキー 1・2 でも えらべます）</p>
   </div>
 
   <div class="levels" id="levels">
@@ -133,21 +148,15 @@
       <div class="desc">★★ の もんだい</div>
       <div class="go">はじめる ▶</div>
     </a>
-    <a class="level-card lv3" href="tshou3.html" data-i="2">
-      <span class="no">3</span>
-      <div class="stars">★★★</div>
-      <div class="desc">★★★ の もんだい</div>
-      <div class="go">はじめる ▶</div>
-    </a>
   </div>
 
   <div class="foot">
-    <a href="dmenu.html" id="backLink" data-i="3">← はじめの メニュー</a>
+    <a href="dmenu.html" id="backLink" data-i="2">← はじめの メニュー</a>
   </div>
 
   <div class="hint">↑↓← → で えらんで Enter　／　カードを タップ でも OK</div>
   <div class="credit">
-    岐阜女子大学（安藤忠展）Ver 5.01 ／ Web版
+    岐阜女子大学（安藤忠展）Ver 6.00 ／ Web版
   </div>
 </div>
 
@@ -155,13 +164,47 @@
 /* =========================================================
    小数のたしざん メニュー（むずかしさ せんたく）  — Web版
    原作: N88-BASIC "TSMENU"（TSMENU.BAS）
-        ★→tshou1.html  ★★→tshou2.html  ★★★→tshou3.html
+        ★→tshou1.html  ★★→tshou2.html
         はじめのメニュー→dmenu.html
    ========================================================= */
 const $ = s => document.querySelector(s);
 const cards = [...document.querySelectorAll('.level-card'), $('#backLink')];
 let sel = 0;
 let soundOn = true, actx = null;
+
+/* 学校情報: dmenu から渡された URL を優先し、なければ localStorage を使う */
+function loadSchool(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('sc')) return {code:q.get('sc'),type:q.get('st')||'',city:q.get('sct')||'',cityKana:q.get('sck')||'',name:q.get('sn')||'',kana:q.get('sk')||''};
+  try{
+    const s=JSON.parse(localStorage.getItem('drill_school_info')||'null');
+    return s&&s.code ? s : null;
+  }catch(e){ return null; }
+}
+const school = loadSchool();
+
+function showSchool(){
+  if(!school) return;
+  const name=$('#badgeSchoolName');
+  if(school.kana){
+    const ruby=document.createElement('ruby'), rt=document.createElement('rt');
+    rt.textContent=school.kana;
+    ruby.append(school.name||'', rt);
+    name.replaceChildren(ruby);
+  }else{
+    name.textContent=school.name||'';
+  }
+  $('#badgeSchoolCode').textContent=school.code;
+  $('#schoolBadge').hidden=false;
+}
+showSchool();
+
+/* もんだいの画面にも学校情報を引き継ぐ */
+function withSchool(href){
+  if(!school) return href;
+  const q=new URLSearchParams({sc:school.code,st:school.type||'',sct:school.city||'',sck:school.cityKana||'',sn:school.name||'',sk:school.kana||''});
+  return href+'?'+q.toString();
+}
 
 function beep(freq=880,dur=0.07,type='sine',vol=0.14){
   if(!soundOn) return;
@@ -184,7 +227,7 @@ function setSel(i){
 }
 function go(i){
   sGo();
-  const href=cards[i].getAttribute('href');
+  const href=withSchool(cards[i].getAttribute('href'));
   setTimeout(()=>{ window.location.href=href; }, 160);
 }
 
