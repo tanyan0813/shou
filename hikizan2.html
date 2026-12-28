@@ -90,12 +90,6 @@
   .mini-hissan .ans{color:var(--orange-deep);}
   .credit{margin-top:20px;font-size:11px;color:#9AA4A9;line-height:1.6;position:relative;}
 
-  /* メニュー戻るボタン用の追加スタイル */
-  .hnmenu-nav{margin-top:20px;position:relative;z-index:1;}
-  .hnmenu-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;background:var(--card);color:var(--ink-soft);text-decoration:none;font-weight:700;font-size:14px;border-radius:12px;box-shadow:0 3px 0 rgba(55,66,74,.12);transition:transform .08s, background-color .08s, color .08s;}
-  .hnmenu-btn:hover{color:var(--ink);background:#F7FAF9;}
-  .hnmenu-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(55,66,74,.12);}
-
   .big-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;font-family:inherit;font-weight:900;border-radius:18px;color:#fff;padding:16px 30px;font-size:20px;background:var(--orange);box-shadow:0 5px 0 var(--orange-deep);transition:transform .08s, box-shadow .08s;position:relative;text-decoration:none;}
   .big-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--orange-deep);}
   .big-btn.blue{background:var(--blue);box-shadow:0 5px 0 #1F7CAE;}
@@ -316,6 +310,14 @@
   .modal-notice{font-size:12px;font-weight:900;color:var(--green-deep);margin-top:8px;}
 
   @media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important;} }
+  header.bar{flex-wrap:wrap;} .logo{white-space:nowrap;} .tools{margin-left:auto;} .icon-btn.text-btn{width:auto;padding:0 10px;white-space:nowrap;font-size:13px;}
+  /* 学校名は 右上に 小さく表示 */
+  .tools{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:100%;}
+  .tools .school-strip{width:auto;margin:0;padding:8px 12px 4px;border-radius:999px;font-size:12px;gap:6px;min-width:0;flex-wrap:nowrap;white-space:nowrap;line-height:1.3;color:var(--green-deep);}
+  .tools .school-strip.none{padding:8px 12px;color:var(--ink-soft);}
+  .tools .school-strip rt{font-size:7px;color:var(--green-deep);}
+  .tools .school-strip .sc-city,.tools .school-strip .sc-chg{display:none;}
+  .tools .school-strip > span:first-child:not(.sc-code){display:none;}
 </style>
 </head>
 <body>
@@ -326,14 +328,14 @@
       <div><b>ひきざん れんしゅう</b><br><span class="step">ステップ２・ひっさん</span></div>
     </div>
     <div class="tools">
+      <a href="dmenu.html" class="school-strip none" id="schoolStrip" title="がっこうを えらびなおす"></a>
       <div class="who">
         <button class="badge" id="whoBadge" title="べんきょうする ひと">だれも いないよ</button>
       </div>
+      <a href="hnmenu.html" class="icon-btn text-btn" title="はじめのメニュー">🏠 メニュー</a>
       <button class="icon-btn" id="soundBtn" title="おと">🔊</button>
     </div>
   </header>
-
-  <a href="dmenu.html" class="school-strip none" id="schoolStrip" title="がっこうを えらびなおす"></a>
 
   <!-- TITLE -->
   <section class="screen active" id="titleScreen">
@@ -350,10 +352,7 @@
       <br>
       <button class="big-btn" id="startBtn">はじめる ▶</button>
       <div class="credit">
-        岐阜女子大学（安藤忠展） Ver 6.00 ／ Webばん
-      </div>
-      <div class="hnmenu-nav">
-        <a href="hnmenu.html" class="hnmenu-btn">🏠 はじめのメニューに もどる</a>
+        岐阜女子大学（安藤忠展） Ver 6.02 ／ Webばん
       </div>
     </div>
   </section>
@@ -365,7 +364,6 @@
         <h2>メニュー</h2>
         <p>べんきょうすることを えらびましょう</p>
       </div>
-      <a href="hnmenu.html" class="hnmenu-btn">🏠 はじめのメニューに もどる</a>
     </div>
     <div class="menu-grid" id="menuGrid"></div>
     <div class="foot">
@@ -559,7 +557,7 @@
 <script>
 /* =========================================================
    ひきざん の れんしゅう ②  —  Web版 + 学習記録システム
-   Ver 6.00
+   Ver 6.02
    原作: N88-BASIC "HIKI2.BAS" Ver 3.02 のロジックを移植
    ========================================================= */
 
@@ -664,7 +662,7 @@ function renderSchoolStrip(){
   el.textContent = "";
   if(!SCHOOL){
     el.className = "school-strip none";
-    el.textContent = "🏫 がっこうが えらばれていません（ここを おして えらぶ）";
+    el.textContent = "🏫 がっこうを えらぶ";
     return;
   }
   el.className = "school-strip";

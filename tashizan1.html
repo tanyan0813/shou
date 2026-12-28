@@ -397,6 +397,14 @@
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.001ms !important;}
   }
+  header.bar{flex-wrap:wrap;} .logo{white-space:nowrap;} .tools{margin-left:auto;} .icon-btn.text-btn{width:auto;padding:0 10px;white-space:nowrap;font-size:13px;}
+  /* 学校名は 右上に 小さく表示 */
+  .tools{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:100%;}
+  .tools .school-strip{width:auto;margin:0;padding:8px 12px 4px;border-radius:999px;font-size:12px;gap:6px;min-width:0;flex-wrap:nowrap;white-space:nowrap;line-height:1.3;color:var(--green-deep);}
+  .tools .school-strip.none{padding:8px 12px;color:var(--ink-soft);}
+  .tools .school-strip rt{font-size:7px;color:var(--green-deep);}
+  .tools .school-strip .sc-city,.tools .school-strip .sc-chg{display:none;}
+  .tools .school-strip > span:first-child:not(.sc-code){display:none;}
 </style>
 </head>
 <body>
@@ -404,6 +412,7 @@
   <header class="bar">
     <div class="logo"><span class="pin">＋</span><b>たしざん れんしゅう</b></div>
     <div class="tools">
+      <a href="dmenu.html" class="school-strip none" id="schoolStrip" title="がっこうを えらびなおす"></a>
       <div class="who">
         <button class="badge" id="whoBadge" title="べんきょうする ひと">だれも いないよ</button>
       </div>
@@ -411,8 +420,6 @@
       <button class="icon-btn" id="soundBtn" title="おと">🔊</button>
     </div>
   </header>
-
-  <a href="dmenu.html" class="school-strip none" id="schoolStrip" title="がっこうを えらびなおす"></a>
 
   <!-- ============ TITLE ============ -->
   <section class="screen active" id="titleScreen">
@@ -428,7 +435,7 @@
       </div>
       <button class="big-btn" id="startBtn">はじめる ▶</button>
       <div class="credit">
-        岐阜女子大学（安藤忠展）Ver 6.01
+        岐阜女子大学（安藤忠展）Ver 6.02
       </div>
     </div>
   </section>
@@ -633,7 +640,7 @@
 <script>
 /* =========================================================
    たしざん の れんしゅう  —  Web版 + 学習記録システム
-   Ver 5.02
+   Ver 6.02
    ========================================================= */
 
 // --- 9つのモード ---
@@ -736,7 +743,7 @@ function renderSchoolStrip(){
   el.textContent = "";
   if(!SCHOOL){
     el.className = "school-strip none";
-    el.textContent = "🏫 がっこうが えらばれていません（ここを おして えらぶ）";
+    el.textContent = "🏫 がっこうを えらぶ";
     return;
   }
   el.className = "school-strip";

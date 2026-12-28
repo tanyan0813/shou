@@ -345,6 +345,13 @@
 
   .mode-card .ex.wide{font-size:19px;white-space:nowrap;}
   @media(max-width:560px){.mode-card .ex.wide{font-size:15px;}}
+  /* 学校名は 右上に 小さく表示 */
+  .tools{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:100%;}
+  .tools .school-strip{width:auto;margin:0;padding:8px 12px 4px;border-radius:999px;font-size:12px;gap:6px;min-width:0;flex-wrap:nowrap;white-space:nowrap;line-height:1.3;color:var(--green-deep);}
+  .tools .school-strip.none{padding:8px 12px;color:var(--ink-soft);}
+  .tools .school-strip rt{font-size:7px;color:var(--green-deep);}
+  .tools .school-strip .sc-city,.tools .school-strip .sc-chg{display:none;}
+  .tools .school-strip > span:first-child:not(.sc-code){display:none;}
 </style>
 </head>
 <body>
@@ -355,6 +362,7 @@
       <div><b>たしざん れんしゅう</b><br><span class="step">ステップ３・3年生</span></div>
     </div>
     <div class="tools">
+      <a href="dmenu.html" class="school-strip none" id="schoolStrip" title="がっこうを えらびなおす"></a>
       <div class="who">
         <button class="badge" id="whoBadge" title="べんきょうする ひと">だれも いないよ</button>
       </div>
@@ -362,8 +370,6 @@
       <button class="icon-btn" id="soundBtn" title="おと">🔊</button>
     </div>
   </header>
-
-  <a href="dmenu.html" class="school-strip none" id="schoolStrip" title="がっこうを えらびなおす"></a>
 
   <!-- TITLE -->
   <section class="screen active" id="titleScreen">
@@ -373,7 +379,7 @@
       <br>
       <button class="big-btn" id="startBtn">はじめる ▶</button>
       <div class="credit">
-        岐阜女子大学（安藤忠展） Ver 6.01 ／ Web版
+        岐阜女子大学（安藤忠展） Ver 6.02 ／ Web版
       </div>
     </div>
   </section>
@@ -574,7 +580,7 @@
 <script>
 /* =========================================================
    たしざん の れんしゅう ③  —  Web版 + 学習記録システム
-   Ver 6.00
+   Ver 6.02
    原作: N88-BASIC "Tashi3.bas" Ver 3.01 のロジックを移植
    ========================================================= */
 
@@ -706,7 +712,7 @@ function renderSchoolStrip(){
   el.textContent = "";
   if(!SCHOOL){
     el.className = "school-strip none";
-    el.textContent = "🏫 がっこうが えらばれていません（ここを おして えらぶ）";
+    el.textContent = "🏫 がっこうを えらぶ";
     return;
   }
   el.className = "school-strip";
