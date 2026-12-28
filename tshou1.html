@@ -405,7 +405,7 @@
           <label>がくねん</label>
           <div class="stepper">
             <button type="button" class="step-btn" id="btnNenUp" title="ふやす">▲</button>
-            <div class="step-val" id="dispNen">2</div>
+            <div class="step-val" id="dispNen">3</div>
             <button type="button" class="step-btn" id="btnNenDown" title="へらす">▼</button>
           </div>
         </div>
@@ -479,8 +479,8 @@
       れんしゅうした きろくを せんせいに おくって、べんきょうの けんきゅうの おてつだいを します。<br>
       <div class="modal-notice">
         ※ おなまえ と がっこうの なまえ は おくられません。<br>
-        ※ がっこうばんごう・くみ・ばんごう は、わからない かたちに かえて おくります。<br>
-        ※ がっこうばんごう・がくねん・くみ・ばんごう と、もんだい・こたえ・まるばつ・かかった じかん が おくられます。
+        ※ がっこうばんごう・がくねん・くみ・ばんごう と、もんだい・こたえ・まるばつ・かかった じかん が おくられます。<br>
+        ※ きろくは、あんごうに して おくります。よめるのは、がっこうの せんせいと けんきゅうの せんせい だけです。
       </div>
     </div>
     <div class="rowbtns">
@@ -492,6 +492,7 @@
   </div>
 </div>
 
+<script src="gakkou_kagi.js"></script>
 <script>
 /* =========================================================
    小数の たしざん の れんしゅう  —  Web版 + 学習記録システム
@@ -1074,7 +1075,7 @@ function renderWhoList(){
    学年・組・番号 ステッパー制御
    ========================================================= */
 const formPicker = {
-  nen: 2,   // 1〜6（6で+1したら1、1で-1したら6）
+  nen: 3,   // 1〜6（6で+1したら1、1で-1したら6）
   kumi: 1,  // 1〜20（20で+1したら1、1で-1したら20）
   ban: 1    // 1〜45（45で+1したら1、1で-1したら45）
 };
@@ -1189,25 +1190,30 @@ $("whoBadge").addEventListener("click", () => { beep("tap"); openData(); });
 /* =========================================================
    学習履歴の匿名送信（Google Drive自動連携）
    ========================================================= */
-const GAS_SUBMIT_URL = "https://script.google.com/macros/s/AKfycbwZZRqR-XWNFGKkvaAfu_1Pbx1W_mg9O7AuKo3bv45yNOYdCwG7hE03S556tuesNtWX/exec";
 const UNIT_TITLE = "小数のたしざん①";
 
-/* 送信データの匿名化。学校番号は公開鍵で暗号化する（復元できるのは秘密鍵を持つ先生だけ）。
-   公開鍵は fukugo.html の「鍵を作る」で自動的に書き込まれる */
+/* 送信する記録の暗号化。記録を丸ごと暗号化し、けんきゅうの先生の鍵と、その学校の鍵の どちらでも開けるようにする。
+   PUBLIC_KEY は けんきゅうの先生の公開鍵。学校の公開鍵と送信先は gakkou_kagi.js に書いてある（どちらも公開してよい） */
 const PUBLIC_KEY = "BDdc1A3CjqAhzRH1h1hgKhblLbZFO+MG2iV7Mg2kdffWV3RnBwuJooiDxLn60rcSu1CZ2DEliz66FjtniMrOfyM=";
-const KUMI_OFFSET = 10, BAN_OFFSET = 20;
-async function encryptCode(code){
-  if (!PUBLIC_KEY) throw new Error("no key");
-  const curve = { name:"ECDH", namedCurve:"P-256" };
-  const raw = Uint8Array.from(atob(PUBLIC_KEY), c => c.charCodeAt(0));
-  const teacher = await crypto.subtle.importKey("raw", raw, curve, false, []);
-  const once = await crypto.subtle.generateKey(curve, false, ["deriveBits"]);   // 毎回使い捨て
-  const shared = await crypto.subtle.deriveBits({ name:"ECDH", public:teacher }, once.privateKey, 256);
-  const key = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", shared), "AES-GCM", false, ["encrypt"]);
-  const body = await crypto.subtle.encrypt({ name:"AES-GCM", iv:new Uint8Array(12) }, key, new TextEncoder().encode(String(code)));
-  const bytes = [...new Uint8Array(await crypto.subtle.exportKey("raw", once.publicKey)), ...new Uint8Array(body)];
-  // ファイル名の区切り「_」と重ならない文字にする
-  return "P" + btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "~").replace(/=+$/, "");
+const FORMAT = "gakushu-kiroku-2";
+const toB64 = buf => { const b = new Uint8Array(buf); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
+async function sealRecord(text, school, publicKeys){
+  const S = crypto.subtle, curve = { name:"ECDH", namedCurve:"P-256" }, enc = new TextEncoder();
+  const once = await S.generateKey(curve, false, ["deriveBits"]);   // 毎回使い捨て
+  const epk = await S.exportKey("raw", once.publicKey);
+  const contentKey = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const to = [];
+  for (const pub of new Set(publicKeys)) {
+    const raw = Uint8Array.from(atob(pub), c => c.charCodeAt(0));
+    const id = toB64((await S.digest("SHA-256", raw)).slice(0, 9));
+    const shared = await S.deriveBits({ name:"ECDH", public:await S.importKey("raw", raw, curve, false, []) }, once.privateKey, 256);
+    const base = await S.importKey("raw", shared, "HKDF", false, ["deriveKey"]);
+    const wrap = await S.deriveKey({ name:"HKDF", hash:"SHA-256", salt:epk, info:enc.encode(FORMAT + "|" + id) }, base, { name:"AES-GCM", length:256 }, false, ["encrypt"]);
+    to.push({ id, key:toB64(await S.encrypt({ name:"AES-GCM", iv:new Uint8Array(12) }, wrap, contentKey)) });
+  }
+  const key = await S.importKey("raw", contentKey, "AES-GCM", false, ["encrypt"]);
+  const data = await S.encrypt({ name:"AES-GCM", iv, additionalData:enc.encode(FORMAT + "|" + school) }, key, enc.encode(text));
+  return JSON.stringify({ format:FORMAT, school, epk:toB64(epk), to, iv:toB64(iv), data:toB64(data) });
 }
 
 const submitModal = $("submitModal");
@@ -1262,18 +1268,6 @@ $("backSubmitBtn").addEventListener("click", function() {
   submitModal.classList.remove("active");
 });
 
-const pad2 = n => ("0" + n).slice(-2);
-// ファイル名仕様: 年月日_時刻_学校番号_学年_組_番号.csv
-// 例) 20261026_143005_30101_3_02_15.csv
-function makeSubmitFileName(p, d, secretCode){
-  const stamp = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + "_" +
-                pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
-  const scCode = (SCHOOL && SCHOOL.code) ? SCHOOL.code : "00000";
-  // 送信するとき（secretCode あり）は、暗号化した学校番号と、ずらした組・番号を使う
-  const who = secretCode ? [secretCode, p.nen, Number(p.kumi) + KUMI_OFFSET, Number(p.ban) + BAN_OFFSET]
-                         : [scCode, p.nen, p.kumi, p.ban];
-  return [stamp, ...who].join("_") + ".csv";
-}
 
 $("doSubmitBtn").addEventListener("click", async function() {
   const p = curPerson();
@@ -1288,100 +1282,68 @@ $("doSubmitBtn").addEventListener("click", async function() {
   $("doSubmitBtn").disabled = true;
   $("cancelSubmitBtn").disabled = $("backSubmitBtn").disabled = true;
 
-  // 学校番号を暗号化（できないときは送信しない）
-  const secret = {};
-  try {
-    for (const code of [SCHOOL.code, ...logs.map(g => g.school && g.school.code).filter(Boolean)]) {
-      secret[code] = await encryptCode(code);
-    }
-  } catch (err) {
+  // 送信先と学校の鍵は gakkou_kagi.js から読む（ないときは送信しない）
+  const fail = t => {
     submitStatus.style.color = "var(--red)";
-    submitStatus.textContent = "この がめんでは あんごうか できないので、おくれません。せんせいに しらせてね。";
+    submitStatus.textContent = t;
     $("doSubmitBtn").disabled = $("cancelSubmitBtn").disabled = $("backSubmitBtn").disabled = false;
+  };
+  if (typeof GAKKOU_KAGI === "undefined" || !/^https:\/\/script\.google\.com\//.test(GAKKOU_KAGI.url || "")) {
+    fail("おくる じゅんびが できていません。せんせいに しらせてね。");
     return;
   }
   const sentUpTo = Math.max(...logs.map(g => g.at));
-  const kumi = String(Number(p.kumi) + KUMI_OFFSET);
-  const ban = String(Number(p.ban) + BAN_OFFSET);
 
-  // 個人名（なまえ）は除外。学校番号・学年・組・番号は列として追加してCSVデータを生成
-  const rows = [[
-    "学校番号", "学年", "組", "番号",
-    "たんげんめい", "ひづけ", "コース", "てんすう", "かかったじかん(びょう)",
-    "もんだい", "せいかい", "まるばつ", "かかったかいすう",
-    "1かいめ(かいとう)", "1かいめ(びょう)",
-    "2かいめ(かいとう)", "2かいめ(びょう)",
-    "3かいめ(かいとう)", "3かいめ(びょう)"
-  ]];
+  // 記録したときの学校ごとに分ける（ほかの学校の先生に わたらないように）
+  const bySchool = new Map();
   logs.forEach(g => {
-    g.items.forEach(it => {
-      const a1 = (it.answers && it.answers[0] != null) ? it.answers[0] : "";
-      const t1 = (it.times && it.times[0] != null) ? it.times[0] : "";
-      const a2 = (it.answers && it.answers[1] != null) ? it.answers[1] : "";
-      const t2 = (it.times && it.times[1] != null) ? it.times[1] : "";
-      const a3 = (it.answers && it.answers[2] != null) ? it.answers[2] : "";
-      const t3 = (it.times && it.times[2] != null) ? it.times[2] : "";
-      const triesCount = (it.answers && it.answers.length) ? it.answers.length : (it.tries || (it.ok ? 1 : 0));
-      rows.push([
-        secret[(g.school && g.school.code) || SCHOOL.code],
-        p.nen,
-        kumi,
-        ban,
-        UNIT_TITLE,
-        new Date(g.at).toLocaleString("ja-JP"),
-        g.kind,
-        g.ten,
-        g.sec,
-        it.q,
-        it.ans,
-        it.ok ? "○" : "×",
-        triesCount,
-        a1,
-        t1,
-        a2,
-        t2,
-        a3,
-        t3
-      ]);
-    });
+    const code = (g.school && g.school.code) || SCHOOL.code;
+    if (!bySchool.has(code)) bySchool.set(code, []);
+    bySchool.get(code).push(g);
   });
 
-  // Excelで直接開いたときの文字化けを防ぐため、先頭にUTF-8 BOM (\uFEFF) を付与
-  const csvText = "\uFEFF" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
-
-  const fileName = makeSubmitFileName(p, new Date(), secret[SCHOOL.code]);
+  const packets = [];
+  try {
+    for (const [code, list] of bySchool) {
+      // 個人名（なまえ）は除外
+      const rows = [[
+        "学校番号", "学年", "組", "番号",
+        "たんげんめい", "ひづけ", "コース", "てんすう", "かかったじかん(びょう)",
+        "もんだい", "せいかい", "まるばつ", "かかったかいすう",
+        "1かいめ(かいとう)", "1かいめ(びょう)",
+        "2かいめ(かいとう)", "2かいめ(びょう)",
+        "3かいめ(かいとう)", "3かいめ(びょう)"
+      ]];
+      list.forEach(g => g.items.forEach(it => {
+        const a = it.answers || [], t = it.times || [], v = x => x == null ? "" : x;
+        rows.push([
+          code, p.nen, p.kumi, p.ban,
+          UNIT_TITLE, new Date(g.at).toLocaleString("ja-JP"), g.kind, g.ten, g.sec,
+          it.q, it.ans, it.ok ? "○" : "×", a.length ? a.length : (it.tries || (it.ok ? 1 : 0)),
+          v(a[0]), v(t[0]), v(a[1]), v(t[1]), v(a[2]), v(t[2])
+        ]);
+      }));
+      const csvText = "\uFEFF" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+      const schoolKey = Object.hasOwn(GAKKOU_KAGI.schools || {}, code) ? GAKKOU_KAGI.schools[code] : null;
+      // 学校番号は、フォルダを分けるために外側にも付ける。鍵を登録していない学校では付けない
+      packets.push(await sealRecord(csvText, schoolKey ? code : "", schoolKey ? [PUBLIC_KEY, schoolKey] : [PUBLIC_KEY]));
+    }
+  } catch (err) {
+    fail("この がめんでは あんごうか できないので、おくれません。せんせいに しらせてね。");
+    return;
+  }
 
   submitStatus.style.color = "var(--blue-deep)";
   submitStatus.textContent = "おくっているよ... そのまま まってね";
 
   try {
-    // GAS側で filename / fileName / customFileName / schoolCode / schoolId などの
-    // 異なるパラメータ命名に対応できるよう全パターンを包括して送信
-    await fetch(GAS_SUBMIT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        fileName: fileName,
-        filename: fileName,
-        name: fileName,
-        customFileName: fileName,
-        schoolCode: secret[SCHOOL.code],
-        school_code: secret[SCHOOL.code],
-        schoolId: secret[SCHOOL.code],
-        schoolName: "",
-        nen: p.nen,
-        grade: p.nen,
-        kumi: kumi,
-        class: kumi,
-        ban: ban,
-        number: ban,
-        unit: UNIT_TITLE,
-        csvContent: csvText,
-        csv: csvText,
-        content: csvText
-      })
-    });
+    for (const body of packets) {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 60000);
+      const res = await fetch(GAKKOU_KAGI.url, { method:"POST", body, signal:stop.signal });   // 受け取れたかの返事を確かめる
+      const reply = await res.json();
+      clearTimeout(timer);
+      if (!reply.ok) throw new Error("not saved");
+    }
 
     submitStatus.style.color = "var(--green-deep)";
     submitStatus.textContent = "✅ せんせいに おくれたよ！ありがとう！";
@@ -1393,9 +1355,7 @@ $("doSubmitBtn").addEventListener("click", async function() {
     }, 1800);
 
   } catch (err) {
-    submitStatus.style.color = "var(--red)";
-    submitStatus.textContent = "うまく おくれませんでした。でんぱを たしかめてね。";
-    $("doSubmitBtn").disabled = $("cancelSubmitBtn").disabled = $("backSubmitBtn").disabled = false;
+    fail("うまく おくれませんでした。でんぱを たしかめて、もういちど おしてね。きろくは きえていないよ。");
   }
 });
 
