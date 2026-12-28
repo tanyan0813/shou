@@ -228,6 +228,9 @@
   /* ohajiki hint */
   .ohajiki{display:none;justify-content:center;gap:24px;margin-top:12px;flex-wrap:wrap;}
   .ohajiki.show{display:flex;animation:pop .3s ease;}
+  .ohajiki.under{display:block;position:relative;}
+  .ohajiki.under .bead-group{position:absolute;top:0;grid-template-columns:repeat(var(--cols),var(--bead));gap:var(--gap);padding:var(--pad);transform:translateX(-50%);}
+  .ohajiki.under .bead{width:var(--bead);height:var(--bead);}
   .bead-group{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:10px 12px;background:#F6FAF9;border-radius:14px;}
   .bead{
     width:22px;height:22px;border-radius:50%;
@@ -504,6 +507,9 @@
     <div class="panel">
       <h3><span class="bar2"></span>じぶんの なまえ</h3>
       <div class="who-list" id="whoList"></div>
+      <div class="rowbtns" id="noWhoRow" style="margin-top:10px;display:none;">
+        <button type="button" class="sbtn" id="noWhoBtn">がくねん・くみ・ばんごうを はずす</button>
+      </div>
       
       <!-- ステッパーUIフォーム -->
       <div style="margin-top:12px" class="form-row">
@@ -585,6 +591,21 @@
     </div>
     <div class="foot"><button id="dataBackBtn">← メニューへ もどる</button></div>
   </section>
+</div>
+
+<!-- ===== 学年・組・番号が決まっていないときの確認 ===== -->
+<div class="modal-overlay" id="noWhoModal" role="dialog" aria-modal="true" aria-labelledby="noWhoTitle">
+  <div class="modal-card">
+    <h3 id="noWhoTitle">がくねん・くみ・ばんごうが きまっていないよ</h3>
+    <div class="modal-desc">
+      このまま もんだいを とく？ それとも、がくねん・くみ・ばんごうを きめる？
+      <div class="modal-notice">※ このまま とくと、きろくは のこりません。</div>
+    </div>
+    <div class="rowbtns">
+      <button type="button" class="sbtn pur" id="noWhoSetBtn" style="font-size:15px;padding:12px 20px;">がくねん・くみ・ばんごうを きめる</button>
+      <button type="button" class="sbtn" id="noWhoGoBtn" style="font-size:15px;padding:12px 20px;">このまま もんだいを とく</button>
+    </div>
+  </div>
 </div>
 
 <!-- ===== 学習履歴提出ダイアログ ===== -->
@@ -900,7 +921,7 @@ function buildMenu(){
     btn.innerHTML = `<span class="no num">${i+1}</span>
       <div class="ex num">${exHtml}</div>
       <div class="lbl">${m.label || m.bracket}</div>`;
-    btn.addEventListener("click",()=>{ beep("tap"); startRound(i); });
+    btn.addEventListener("click",()=>{ beep("tap"); askWho(()=>startRound(i)); });
     grid.appendChild(btn);
   });
 
@@ -910,7 +931,7 @@ function buildMenu(){
   rev.className = "mode-card special";
   const revMsg = nMiss ? `なおしたいもんだい が ${nMiss}もん あるよ` : `いまは まちがいがないよ（ばらばらに5もん）`;
   rev.innerHTML = `<div class="ex num">まちがいなおし コース</div><div class="lbl">${revMsg}</div>`;
-  rev.addEventListener("click", () => { beep("tap"); startReviewCourse(); });
+  rev.addEventListener("click", () => { beep("tap"); askWho(startReviewCourse); });
   grid.appendChild(rev);
 
   // 学習のきろく
@@ -920,6 +941,17 @@ function buildMenu(){
   dataBtn.addEventListener("click", () => { beep("tap"); openData(); });
   grid.appendChild(dataBtn);
 }
+
+// ---------- 学年・組・番号が決まっていないときの確認 ----------
+let startAfterAsk = null;
+function askWho(start){
+  if(curPerson()){ start(); return; }
+  startAfterAsk = start;
+  $("noWhoModal").classList.add("active");
+  $("noWhoSetBtn").focus();
+}
+$("noWhoGoBtn").addEventListener("click", () => { beep("tap"); $("noWhoModal").classList.remove("active"); startAfterAsk(); });
+$("noWhoSetBtn").addEventListener("click", () => { beep("tap"); $("noWhoModal").classList.remove("active"); openData(); });
 
 // ---------- start / render round ----------
 function startRound(modeIndex){
@@ -1009,16 +1041,16 @@ function renderProblem(){
   const eqEl = $("equation");
   if(p.op==="decomp"){
     eqEl.innerHTML =
-      `<span>${p.a}</span><span class="op">は</span><span>${p.b}</span><span class="op">と</span>`+
+      `<span class="n">${p.a}</span><span class="op">は</span><span class="n">${p.b}</span><span class="op">と</span>`+
       `<span class="ansbox blink" id="ansbox"></span>`;
   }else{
-    const cHtml = (typeof p.c==="number") ? `<span class="op">＋</span><span>${p.c}</span>` : "";
+    const cHtml = (typeof p.c==="number") ? `<span class="op">＋</span><span class="n">${p.c}</span>` : "";
     eqEl.innerHTML =
-      `<span>${p.a}</span><span class="op">＋</span><span>${p.b}</span>${cHtml}<span class="eq">＝</span>`+
+      `<span class="n">${p.a}</span><span class="op">＋</span><span class="n">${p.b}</span>${cHtml}<span class="eq">＝</span>`+
       `<span class="ansbox blink" id="ansbox"></span>`;
   }
   $("msg").textContent=""; $("msg").className="msg";
-  $("ohajiki").className="ohajiki"; $("ohajiki").innerHTML="";
+  $("ohajiki").className="ohajiki"; $("ohajiki").innerHTML=""; $("ohajiki").style.height="";
   $("reveal").className="reveal"; $("reveal").innerHTML="";
   $("stamp").innerHTML="";
   setKeypad(true);
@@ -1031,6 +1063,7 @@ function updateAnsbox(){
   if(!box) return;
   box.textContent = state.input;
   box.classList.toggle("blink", state.input.length===0 && !state.locked);
+  placeOhajiki();
 }
 
 function setKeypad(enabled){
@@ -1136,10 +1169,11 @@ function nextProblem(){
 function showOhajiki(p){
   const wrap=$("ohajiki");
   wrap.innerHTML="";
-  [ {n:p.a, cls:"b1"}, {n:p.b, cls:"b2"}, {n:(typeof p.c==="number"?p.c:0), cls:"b3"} ].forEach((grp)=>{
+  [ {n:p.a, cls:"b1"}, {n:p.b, cls:"b2"}, {n:(typeof p.c==="number"?p.c:0), cls:"b3"} ].forEach((grp,idx)=>{
     if(grp.n<=0) return;
     const g=document.createElement("div");
     g.className="bead-group";
+    g.dataset.idx=idx;
     for(let i=0;i<grp.n;i++){
       const b=document.createElement("div");
       b.className="bead "+grp.cls;
@@ -1149,7 +1183,30 @@ function showOhajiki(p){
     wrap.appendChild(g);
   });
   wrap.classList.add("show");
+  placeOhajiki();
 }
+// おはじきを、それぞれの数字の ま下に そろえる（せまい画面では、となりと重ならない大きさにする）
+function placeOhajiki(){
+  const wrap=$("ohajiki");
+  if(!wrap.classList.contains("show")) return;
+  const nums=[...document.querySelectorAll("#equation .n")].map(n=>n.getBoundingClientRect());
+  const groups=[...wrap.children];
+  wrap.classList.remove("under"); wrap.style.height="";
+  if(!groups.length || nums.some(r=>Math.abs(r.top-nums[0].top)>4)) return;   // 式が2行になったときは、ならべて出す
+  const box=wrap.getBoundingClientRect();
+  const items=groups.map(g=>{ const r=nums[g.dataset.idx]; return { g, x:r.left+r.width/2-box.left, cols:Math.min(5,g.children.length) }; });
+  let k=1;   // 大きさの割合。1のとき おはじき22px
+  const half=it=>(it.cols*22+(it.cols-1)*7+20)/2;
+  items.forEach((it,i)=>{
+    if(i) k=Math.min(k,(it.x-items[i-1].x-6)/(half(it)+half(items[i-1])));
+    k=Math.min(k,(it.x+8)/half(it),(box.width-it.x+8)/half(it));
+  });
+  wrap.classList.add("under");
+  wrap.style.setProperty("--bead",22*k+"px"); wrap.style.setProperty("--gap",7*k+"px"); wrap.style.setProperty("--pad",10*k+"px");
+  items.forEach(it=>{ it.g.style.left=it.x+"px"; it.g.style.setProperty("--cols",it.cols); });
+  wrap.style.height=Math.max(...groups.map(g=>g.offsetHeight))+"px";
+}
+window.addEventListener("resize",placeOhajiki);
 
 // ---------- stamps ----------
 function showStamp(type){
@@ -1351,7 +1408,7 @@ function renderMissCourse(){
   if(fixed > 15) box.appendChild(Object.assign(document.createElement("span"), { className: "miss-chip shaky", textContent: "ほか" }));
   $("missStartBtn").textContent = fixed === 0 ? "ばらばらに 5もん れんしゅう" : "まちがいなおしを はじめる";
 }
-$("missStartBtn").addEventListener("click", () => { beep("tap"); startReviewCourse(); });
+$("missStartBtn").addEventListener("click", () => { beep("tap"); askWho(startReviewCourse); });
 
 function detailHTML(g){
   let h = '';
@@ -1374,6 +1431,7 @@ function fmtDate(t){
 
 function renderWhoList(){
   const l = $("whoList"); l.innerHTML = "";
+  $("noWhoRow").style.display = curPerson() ? "" : "none";
   if(!DB.people.length){
     l.innerHTML = '<div class="empty">なまえを とうろくすると、じぶんの がんばりが のこせるよ！</div>';
     return;
@@ -1453,6 +1511,13 @@ $("btnBanDown").addEventListener("click", () => {
   formPicker.ban = formPicker.ban <= 1 ? 45 : formPicker.ban - 1;
   beep("tap");
   updateStepperUI();
+});
+
+// 学年・組・番号を「決まっていない」状態に戻す（登録と記録は消さない）
+$("noWhoBtn").addEventListener("click", () => {
+  DB.cur = null;
+  dbSave(); updateWhoBadge(); renderData();
+  beep("tap");
 });
 
 // 登録ボタン

@@ -394,6 +394,9 @@
     <div class="panel">
       <h3><span class="bar2"></span>じぶんの なまえ</h3>
       <div class="who-list" id="whoList"></div>
+      <div class="rowbtns" id="noWhoRow" style="margin-top:10px;display:none;">
+        <button type="button" class="sbtn" id="noWhoBtn">がくねん・くみ・ばんごうを はずす</button>
+      </div>
 
       <!-- ステッパーUIフォーム -->
       <div style="margin-top:12px" class="form-row">
@@ -466,6 +469,21 @@
     </div>
     <div class="foot"><button id="dataBackBtn">← メニューへ もどる</button></div>
   </section>
+</div>
+
+<!-- ===== 学年・組・番号が決まっていないときの確認 ===== -->
+<div class="modal-overlay" id="noWhoModal" role="dialog" aria-modal="true" aria-labelledby="noWhoTitle">
+  <div class="modal-card">
+    <h3 id="noWhoTitle">がくねん・くみ・ばんごうが きまっていないよ</h3>
+    <div class="modal-desc">
+      このまま もんだいを とく？ それとも、がくねん・くみ・ばんごうを きめる？
+      <div class="modal-notice">※ このまま とくと、きろくは のこりません。</div>
+    </div>
+    <div class="rowbtns">
+      <button type="button" class="sbtn pur" id="noWhoSetBtn" style="font-size:15px;padding:12px 20px;">がくねん・くみ・ばんごうを きめる</button>
+      <button type="button" class="sbtn" id="noWhoGoBtn" style="font-size:15px;padding:12px 20px;">このまま もんだいを とく</button>
+    </div>
+  </div>
 </div>
 
 <!-- ===== 学習履歴提出ダイアログ ===== -->
@@ -722,7 +740,7 @@ function buildMenu(){
     const btn=document.createElement("button"); btn.className="mode-card";
     const exHtml=m.ex.replace(/×/g,'<span class="op">×</span>');
     btn.innerHTML=`<span class="no num">${i+1}</span><div class="ex num">${exHtml}</div><div class="lbl">${m.bracket}</div>`;
-    btn.addEventListener("click",()=>{ beep("tap"); startRound(i); });
+    btn.addEventListener("click",()=>{ beep("tap"); askWho(()=>startRound(i)); });
     grid.appendChild(btn);
   });
 
@@ -733,6 +751,17 @@ function buildMenu(){
   dataBtn.addEventListener("click", () => { beep("tap"); openData(); });
   grid.appendChild(dataBtn);
 }
+
+// ---------- 学年・組・番号が決まっていないときの確認 ----------
+let startAfterAsk = null;
+function askWho(start){
+  if(curPerson()){ start(); return; }
+  startAfterAsk = start;
+  $("noWhoModal").classList.add("active");
+  $("noWhoSetBtn").focus();
+}
+$("noWhoGoBtn").addEventListener("click", () => { beep("tap"); $("noWhoModal").classList.remove("active"); startAfterAsk(); });
+$("noWhoSetBtn").addEventListener("click", () => { beep("tap"); $("noWhoModal").classList.remove("active"); openData(); });
 
 function startRound(modeIndex){
   state.modeIndex=modeIndex;
@@ -1041,6 +1070,7 @@ function fmtDate(t){
 
 function renderWhoList(){
   const l = $("whoList"); l.innerHTML = "";
+  $("noWhoRow").style.display = curPerson() ? "" : "none";
   if(!DB.people.length){
     l.innerHTML = '<div class="empty">なまえを とうろくすると、じぶんの がんばりが のこせるよ！</div>';
     return;
@@ -1120,6 +1150,13 @@ $("btnBanDown").addEventListener("click", () => {
   formPicker.ban = formPicker.ban <= 1 ? 45 : formPicker.ban - 1;
   beep("tap");
   updateStepperUI();
+});
+
+// 学年・組・番号を「決まっていない」状態に戻す（登録と記録は消さない）
+$("noWhoBtn").addEventListener("click", () => {
+  DB.cur = null;
+  dbSave(); updateWhoBadge(); renderData();
+  beep("tap");
 });
 
 // 登録ボタン
