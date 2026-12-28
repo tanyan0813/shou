@@ -618,7 +618,36 @@ function personLabel(p){
   const s = p.nen+"ねん"+p.kumi+"くみ"+p.ban+"ばん";
   return p.name ? s+" "+p.name : s;
 }
+/* 選んでいる学年・組・番号を、ほかの教材と共有する（同じ端末の同じブラウザーの中だけ）
+   null は「はずした」しるし。記録は、これまでどおり教材ごとに残す */
+const WHO_KEY = "drill_person_info";
+const whoName = p => String(p.name || "").slice(0, 12).replace(/[&<>"']/g, "");
+function saveSharedWho(){
+  const p = curPerson();
+  try{ localStorage.setItem(WHO_KEY, JSON.stringify(p ? { nen:p.nen, kumi:p.kumi, ban:p.ban, name:whoName(p) } : null)); }catch(e){}
+}
+function loadSharedWho(){
+  let raw = null, w = null;
+  try{ raw = localStorage.getItem(WHO_KEY); w = JSON.parse(raw); }catch(e){ return; }
+  if(raw === null) return;                 // まだ共有していない
+  if(!w){ DB.cur = null; dbSave(); return; }
+  if(!(+w.nen >= 1 && +w.nen <= 9 && +w.kumi >= 1 && +w.kumi <= 20 && +w.ban >= 1 && +w.ban <= 45)) return;
+  const name = whoName(w);
+  const same = DB.people.filter(p => +p.nen === +w.nen && +p.kumi === +w.kumi && +p.ban === +w.ban);
+  let p = same.find(x => x.id === DB.cur && whoName(x) === name) || same.find(x => whoName(x) === name) || same.find(x => !x.name || !name);
+  if(!p){
+    const kumi = ("0" + +w.kumi).slice(-2), ban = ("0" + +w.ban).slice(-2);
+    p = { id:+w.nen + kumi + ban + "-" + Date.now().toString(36), nen:String(+w.nen), kumi:kumi, ban:ban, name:name };
+    DB.people.push(p);
+  }else if(!p.name && name) p.name = name;
+  DB.cur = p.id;
+  dbSave();
+}
+// 「もどる」で前の画面がそのまま出たときも、選んでいる人をそろえる
+window.addEventListener("pageshow", e => { if(e.persisted){ DB = Store.load(); loadSharedWho(); updateWhoBadge(); if($("dataScreen").classList.contains("active")) renderData(); } });
+
 function updateWhoBadge(){
+  saveSharedWho();
   $("whoBadge").textContent = personLabel(curPerson());
   buildMenu();
 }
@@ -1406,6 +1435,7 @@ document.addEventListener("keydown",(e)=>{
 });
 
 buildMenu();
+loadSharedWho();
 updateWhoBadge();
 updateStepperUI();
 renderSchoolStrip();
