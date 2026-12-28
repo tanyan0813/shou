@@ -435,7 +435,7 @@
       </div>
       <button class="big-btn" id="startBtn">はじめる ▶</button>
       <div class="credit">
-        岐阜女子大学（安藤忠展）Ver 6.02
+        岐阜女子大学（安藤忠展）Ver 6.04
       </div>
     </div>
   </section>
@@ -640,7 +640,7 @@
 <script>
 /* =========================================================
    たしざん の れんしゅう  —  Web版 + 学習記録システム
-   Ver 6.02
+   Ver 6.04
    ========================================================= */
 
 // --- 9つのモード ---
@@ -648,12 +648,13 @@ const MODES = [
   { ex:"いくつ と いくつ", label:"５から１０　の　わけかた", bracket:"５から１０　の　わけかた", op:"decomp", hint:true  }, //1
   { ex:"3＋4",  label:"こたえが１０まで",   bracket:"こたえが１０まで",   op:"add", hint:true  }, //2
   { ex:"6＋0",  label:"０のたしざん",     bracket:"０のたしざん",     op:"add", hint:true  }, //3
-  { ex:"12＋3", label:"１２＋３　のようなけいさん", bracket:"１２＋３　のようなけいさん", op:"add", hint:false }, //4
-  { ex:"2＋3＋4", label:"３つのかず", bracket:"３つのかず", op:"add", hint:true }, //5
-  { ex:"9＋4",  label:"くりあがりあり", bracket:"くりあがりあり", op:"add", hint:true  }, //6
-  { ex:"30＋2", label:"３０＋２のようなけいさん",       bracket:"３０＋２のようなけいさん",       op:"add", hint:false }, //7
-  { ex:"30＋40",label:"３０＋４０のようなけいさん", bracket:"３０＋４０のようなけいさん", op:"add", hint:false }, //8
-  { ex:"32＋5", label:"３２＋５のようなけいさん", bracket:"３２＋５のようなけいさん", op:"add", hint:false }, //9
+  { ex:"10＋6", label:"１０といくつ", bracket:"１０といくつ", op:"add", hint:true }, //4
+  { ex:"12＋3", label:"１２＋３　のようなけいさん", bracket:"１２＋３　のようなけいさん", op:"add", hint:false }, //5
+  { ex:"2＋3＋4", label:"３つのかず", bracket:"３つのかず", op:"add", hint:true }, //6
+  { ex:"9＋4",  label:"くりあがりあり", bracket:"くりあがりあり", op:"add", hint:true  }, //7
+  { ex:"30＋2", label:"３０＋２のようなけいさん",       bracket:"３０＋２のようなけいさん",       op:"add", hint:false }, //8
+  { ex:"30＋40",label:"３０＋４０のようなけいさん", bracket:"３０＋４０のようなけいさん", op:"add", hint:false }, //9
+  { ex:"32＋5", label:"３２＋５のようなけいさん", bracket:"３２＋５のようなけいさん", op:"add", hint:false }, //10
 ];
 
 const PROBLEMS_PER_ROUND = 5;
@@ -663,23 +664,24 @@ const REVIEW_INDEX = 99;
 const rnd = () => Math.random();
 const fix = (x) => Math.trunc(x);
 
-// --- 乱数生成（mode: 1..9）---
+// --- 乱数生成（mode: 1..10）---
 function generatePair(mode){
   let a, b, c;
   switch(mode){
     case 1: { a=fix(5.9*rnd())+5; b=fix((a-1)*rnd())+1; break; }                 // 5〜10の分け方
     case 2: { a=fix(8.9*rnd())+1; b=fix((10-a)*rnd())+1; break; }                // 答えが10まで
     case 3: { const p=fix(9.9*rnd())+1; if(rnd()<0.5){a=p;b=0;}else{a=0;b=p;} break; } // 0のたし算
-    case 4: { const u=fix(9*rnd()); a=10+u; b=fix((9-u)*rnd())+1; break; }       // 10+6, 12+3
-    case 5: {                                                                     // 3つの数
+    case 4: { a=10; b=fix(9*rnd())+1; break; }                                  // 10といくつ
+    case 5: { const u=fix(9*rnd()); a=10+u; b=fix((9-u)*rnd())+1; break; }       // 10+6, 12+3
+    case 6: {                                                                     // 3つの数
       if(rnd()<0.5){ a=fix(8*rnd())+1; b=fix((9-a)*rnd())+1; c=fix((10-a-b)*rnd())+1; }
       else{ a=fix(9*rnd())+1; b=10-a; c=fix(9*rnd())+1; }
       break;
     }
-    case 6: { do{ a=fix(9*rnd())+1; b=fix(9*rnd())+1; }while(a+b<=10); break; }  // くり上がりあり
-    case 7: { a=10*(fix(9*rnd())+1); b=fix(9*rnd())+1; break; }                  // 何十＋何
-    case 8: { const t1=fix(9*rnd())+1; const t2=fix((10-t1)*rnd())+1; a=10*t1; b=10*t2; break; } // 何十＋何十
-    case 9: { const t=fix(9*rnd())+1; const u=fix(8*rnd())+1; b=fix((9-u)*rnd())+1; a=10*t+u; break; } // 2桁＋1桁
+    case 7: { do{ a=fix(9*rnd())+1; b=fix(9*rnd())+1; }while(a+b<=10); break; }  // くり上がりあり
+    case 8: { a=10*(fix(9*rnd())+1); b=fix(9*rnd())+1; break; }                  // 何十＋何
+    case 9: { const t1=fix(9*rnd())+1; const t2=fix((10-t1)*rnd())+1; a=10*t1; b=10*t2; break; } // 何十＋何十
+    case 10: { const t=fix(9*rnd())+1; const u=fix(8*rnd())+1; b=fix((9-u)*rnd())+1; a=10*t+u; break; } // 2桁＋1桁
   }
   return {a,b,c};
 }
@@ -1024,7 +1026,7 @@ function startReviewCourse(){
   let guard = 0;
   while(list.length < PROBLEMS_PER_ROUND && guard < 300){
     guard++;
-    const rMode = fix(8.9*rnd());
+    const rMode = fix(rnd()*MODES.length);
     const it = makeItem(generatePair(rMode + 1), rMode);
     const qStr = qText(it);
     if(seen.has(qStr)) continue;
