@@ -1337,8 +1337,7 @@ $("whoBadge").addEventListener("click", () => { beep("tap"); openData(); });
 const UNIT_TITLE = "小数のかけざん②";
 
 /* 送信する記録の暗号化。記録を丸ごと暗号化し、けんきゅうの先生の鍵と、その学校の鍵の どちらでも開けるようにする。
-   PUBLIC_KEY は けんきゅうの先生の公開鍵。学校の公開鍵と送信先は gakkou_kagi.js に書いてある（どちらも公開してよい） */
-const PUBLIC_KEY = "BDdc1A3CjqAhzRH1h1hgKhblLbZFO+MG2iV7Mg2kdffWV3RnBwuJooiDxLn60rcSu1CZ2DEliz66FjtniMrOfyM=";
+   どちらの公開鍵も、送信先も、gakkou_kagi.js に書いてある（公開してよいものだけ） */
 const FORMAT = "gakushu-kiroku-2";
 const toB64 = buf => { const b = new Uint8Array(buf); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
 async function sealRecord(text, school, publicKeys){
@@ -1432,7 +1431,7 @@ $("doSubmitBtn").addEventListener("click", async function() {
     submitStatus.textContent = t;
     $("doSubmitBtn").disabled = $("cancelSubmitBtn").disabled = $("backSubmitBtn").disabled = false;
   };
-  if (typeof GAKKOU_KAGI === "undefined" || !/^https:\/\/script\.google\.com\//.test(GAKKOU_KAGI.url || "")) {
+  if (typeof GAKKOU_KAGI === "undefined" || !/^https:\/\/script\.google\.com\//.test(GAKKOU_KAGI.url || "") || !GAKKOU_KAGI.kenkyu) {
     fail("おくる じゅんびが できていません。せんせいに しらせてね。");
     return;
   }
@@ -1470,7 +1469,7 @@ $("doSubmitBtn").addEventListener("click", async function() {
       const csvText = "\uFEFF" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
       const schoolKey = Object.hasOwn(GAKKOU_KAGI.schools || {}, code) ? GAKKOU_KAGI.schools[code] : null;
       // 学校番号は、フォルダを分けるために外側にも付ける。鍵を登録していない学校では付けない
-      packets.push(await sealRecord(csvText, schoolKey ? code : "", schoolKey ? [PUBLIC_KEY, schoolKey] : [PUBLIC_KEY]));
+      packets.push(await sealRecord(csvText, schoolKey ? code : "", schoolKey ? [GAKKOU_KAGI.kenkyu, schoolKey] : [GAKKOU_KAGI.kenkyu]));
     }
   } catch (err) {
     fail("この がめんでは あんごうか できないので、おくれません。せんせいに しらせてね。");
